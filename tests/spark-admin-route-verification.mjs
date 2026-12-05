@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {sparkAdmin} from "../worker/src/spark-admin-route.js";
+const base="https://portal.example.test/api/v1/admin/spark";
+let forwarded=0;
+const env={ADMIN_SUPERUSER_IDS:"owner",SPARK_ADMIN_TOKEN:"x".repeat(40),SPARK:{fetch:async req=>{forwarded++;assert.equal(req.headers.get("Authorization"),"Bearer "+"x".repeat(40));assert.equal(req.headers.get("Cookie"),null);return Response.json({ok:true});}}};
+const delegate=(id,superuser=true,locked=false)=>({fetch:async()=>Response.json({ok:true,portalUserId:id,superuser,accountLocked:locked})});
+assert.equal(await sparkAdmin(new Request("https://portal.example.test/api/v1/student/session"),env,{},delegate("owner")),null);
+assert.equal((await sparkAdmin(new Request(base+"/runs"),env,{},delegate("child"))).status,404);
+assert.equal((await sparkAdmin(new Request(base+"/runs"),env,{},delegate("owner",false))).status,404);
+assert.equal((await sparkAdmin(new Request(base+"/runs"),env,{},delegate("owner",true,true))).status,404);
+assert.equal((await sparkAdmin(new Request(base+"/preview",{method:"POST",headers:{Origin:"https://evil.example.test","Content-Type":"application/json"},body:"{}"}),env,{},delegate("owner"))).status,403);
+assert.equal((await sparkAdmin(new Request(base+"/runs"),env,{},delegate("owner"))).status,200);
+assert.equal((await sparkAdmin(new Request(base+"/preview",{method:"POST",headers:{Origin:"https://portal.example.test","Content-Type":"application/json"},body:"{}"}),env,{},delegate("owner"))).status,200);
+assert.equal(forwarded,2);
+console.log("SPARK_ADMIN_ROUTE_TESTS_PASS");

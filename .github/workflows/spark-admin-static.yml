@@ -1,0 +1,16 @@
+name: SPARK admin proxy static tests
+on:
+  push:
+    branches: ['feature/spark-admin-integration-20261205']
+    paths: ['worker/src/spark-admin-route.js','worker/src/index-spark-admin.js','assets/spark-admin.js','tests/spark-admin-route-verification.mjs','.github/workflows/spark-admin-static.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/spark-admin-route-verification.mjs
