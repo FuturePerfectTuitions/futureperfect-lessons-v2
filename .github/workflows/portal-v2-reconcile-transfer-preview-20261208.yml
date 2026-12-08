@@ -1,0 +1,117 @@
+name: Reconcile scoped transfer preview prepared access
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portal-v2-reconcile-transfer-preview-20261208.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconcile only the stale prepared projection from unchanged canonical records
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { createHash } from 'node:crypto';
+          import { SCOPE_SALT_KEY, opaqueAccessScopeId, resolveCurrentScope, globalToCatalogue, stableStringify, assertCanonicalAccessProjected, publishScopeAtomic, pointerKey, versionKey, sha256Hex } from './worker/src/access-read-model-sync.js';
+          import { loadStudentAccessInput, compileAuthoritativeAccessScope, assertReadModelReconciliationReady } from './worker/src/access-read-model-sync-v2.js';
+          const token=process.env.CLOUDFLARE_API_TOKEN, account=process.env.CLOUDFLARE_ACCOUNT_ID;
+          if(!token||!account) throw Error('CLOUDFLARE_CREDENTIALS_MISSING');
+          const base='https://api.cloudflare.com/client/v4/accounts/'+account;
+          const expected={STUDENTS_KV:'c9723c8806334e4ea54d1b456d31b794',READ_MODELS_KV:'77b35165c8694087bc1b0515c35a7e89',DB:'97250a54-fa91-45ad-a002-3c4566b1fc38'};
+          async function req(path,opts={},raw=false){const r=await fetch(base+path,{...opts,headers:{Authorization:'Bearer '+token,...opts.headers}});if(!r.ok)throw Error('CLOUDFLARE_HTTP_'+r.status);const t=await r.text();if(raw)return t;const b=JSON.parse(t);if(!b.success)throw Error('CLOUDFLARE_API_FAILED');return b;}
+          const settings=(await req('/workers/scripts/fpt-portal-v2-worker/settings')).result;
+          for(const [name,id] of Object.entries(expected)){const b=settings.bindings.find(b=>b.name===name);if((name==='DB'?(b?.database_id||b?.id):b?.namespace_id)!==id)throw Error('PRODUCTION_BINDING_DRIFT_'+name);}
+          const kv=(ns,key)=>req('/storage/kv/namespaces/'+expected[ns]+'/values/'+encodeURIComponent(key),{},true);
+          async function query(sql,params=[]){if(!/^\s*(SELECT|PRAGMA)\b/i.test(sql))throw Error('READ_ONLY');return (await req('/d1/database/'+expected.DB+'/query',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sql,params})})).result[0].results;}
+          const db={prepare(sql){return {bind(...params){return {...this,params}},async all(){return {results:await query(sql,this.params||[])}}}}};
+          const env={DB:db,STUDENTS_KV:{async get(k,o){const t=await kv('STUDENTS_KV',k);return o?.type==='json'?JSON.parse(t):t}},READ_MODELS_KV:{get:k=>kv('READ_MODELS_KV',k),put:()=>{throw Error('READ_ONLY')}}};
+          await assertReadModelReconciliationReady(env);
+          const selectors=['d3063561ea7340edab0a17b4ce6f2bcf74affee68e953f6351b85cef4b1e27dd','1a417984f748edf060e51ae440eac1614c279c87dc9bad0d6396f0e248b0253e'];
+          const ids=(await query('SELECT portal_user_id_norm AS id FROM student_batch_assignments UNION SELECT portal_user_id_norm AS id FROM lesson_entitlements UNION SELECT portal_user_id_norm AS id FROM online_prelesson_entitlements')).map(r=>r.id);
+          const selected=selectors.map(hash=>ids.filter(id=>createHash('sha256').update(id).digest('hex')===hash));
+          if(selected.some(x=>x.length!==1))throw Error('SCOPED_IDENTITY_LOOKUP_FAILED');
+          const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+          const salt=await kv('READ_MODELS_KV',SCOPE_SALT_KEY);
+          const catalogue=globalToCatalogue((await resolveCurrentScope(env.READ_MODELS_KV,'global')).payload);
+          const active=r=>r.effective_from<=date&&(!r.effective_to||date<r.effective_to)&&(!r.batch_active_from||r.batch_active_from<=date)&&(!r.batch_active_to||date<r.batch_active_to);
+          const access=s=>Object.fromEntries(Object.entries(s.lessonAccess||{}).filter(([,v])=>!v.blocked&&(v.core||v.vr||v.preLessonOnly)).map(([k,v])=>[k,[!!v.core,!!v.vr,!!v.preLessonOnly]]));
+          const compare=(a,b)=>Object.keys(a).filter(k=>stableStringify(a[k])!==stableStringify(b[k]??null)).length;
+          const [referenceId,targetId]=selected.map(x=>x[0]);
+          const eq=(a,b)=>stableStringify(a)===stableStringify(b);
+          const check=(ok,code)=>{if(!ok)throw Error(code)};
+          const keyset=i=>i.batchAssignments.filter(active).map(r=>r.batch_key).sort();
+          const source=await loadStudentAccessInput(env,referenceId,date);
+          const target=await loadStudentAccessInput(env,targetId,date);
+          check(eq(keyset(source),['Y511FE','Y511FM'])&&eq(keyset(target),['Y511OE1','Y511OM1']),'BATCH_BASELINE_CHANGED');
+          check((await query("SELECT COUNT(*) AS n FROM student_batch_transfers WHERE state='pending' AND target_id IN (?,?)",[targetId,referenceId]))[0].n===0,'PENDING_TRANSFER_PRESENT');
+          const sourceScope=await opaqueAccessScopeId(referenceId,salt),targetScope=await opaqueAccessScopeId(targetId,salt);
+          const scope='access:'+targetScope;
+          const sc=compileAuthoritativeAccessScope(source,catalogue,sourceScope,date);
+          const tc=compileAuthoritativeAccessScope(target,catalogue,targetScope,date);
+          assertCanonicalAccessProjected(source,sc);assertCanonicalAccessProjected(target,tc);
+          const sourceBefore=await resolveCurrentScope(env.READ_MODELS_KV,'access:'+sourceScope);
+          const targetBefore=await resolveCurrentScope(env.READ_MODELS_KV,scope);
+          const withoutDate=s=>{const x={...s};delete x.asOfDate;return x};
+          const parity=(a,b)=>eq(withoutDate(a),withoutDate(b));
+          const counts=s=>{const a=Object.values(access(s));return [a.filter(x=>x[0]).length,a.filter(x=>x[1]).length,a.filter(x=>x[2]).length]};
+          check(!sourceBefore.usedFallback&&parity(sc.snapshot,sourceBefore.payload.snapshot),'REFERENCE_DRIFT');
+          check(!targetBefore.usedFallback&&eq(counts(tc.snapshot),[135,13,0])&&eq(counts(sc.snapshot),[143,46,0]),'CANONICAL_BASELINE_CHANGED');
+          if(parity(tc.snapshot,targetBefore.payload.snapshot)){console.log('PREPARED_ALREADY_RECONCILED_NO_WRITES');process.exit(0)}
+          check(eq(access(targetBefore.payload.snapshot),access(sc.snapshot)),'UNEXPECTED_PREPARED_TARGET_STATE');
+          const globalBefore=await resolveCurrentScope(env.READ_MODELS_KV,'global');
+          check(eq(globalToCatalogue(globalBefore.payload),catalogue),'GLOBAL_CATALOGUE_CHANGED');
+          const version='reconcile-'+(await sha256Hex(stableStringify(tc))).slice(0,16)+'-'+crypto.randomUUID().slice(0,8);
+          const permitted=new Set([pointerKey(scope),versionKey(scope,version)]);
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+          let writes=0;
+          async function checkCanonical(){
+            const a=await loadStudentAccessInput(env,referenceId,date),b=await loadStudentAccessInput(env,targetId,date);
+            check(eq(a,source)&&eq(b,target),'CONCURRENT_CANONICAL_CHANGE');
+            const g=await resolveCurrentScope(env.READ_MODELS_KV,'global');
+            check(g.sha256===globalBefore.sha256&&!g.usedFallback,'CONCURRENT_GLOBAL_CHANGE');
+          }
+          await checkCanonical();
+          const store={get:k=>kv('READ_MODELS_KV',k),async put(k,v){
+            check(permitted.has(k),'UNSCOPED_PREPARED_WRITE');
+            if(k===pointerKey(scope)){
+              await checkCanonical();
+              const before=await resolveCurrentScope(env.READ_MODELS_KV,scope);
+              check(before.sha256===targetBefore.sha256&&!before.usedFallback,'CONCURRENT_PREPARED_CHANGE');
+            }
+            const p='/storage/kv/namespaces/'+expected.READ_MODELS_KV+'/values/'+encodeURIComponent(k);
+            await req(p,{method:'PUT',headers:{'content-type':'text/plain; charset=utf-8'},body:String(v)});
+            writes++;
+            // Cloudflare KV can return an earlier value until propagation.
+            // Do not repeat the write or report success before exact readback.
+            for(let i=0;i<45;i++){
+              try{if(await kv('READ_MODELS_KV',k)===String(v))return}catch{}
+              await sleep(2000);
+            }
+            throw Error('PREPARED_WRITE_READBACK_PENDING');
+          }};
+          const result=await publishScopeAtomic(store,{scope,payload:tc,version});
+          check(result.version===version,'UNEXPECTED_PUBLISHED_VERSION');
+          let confirmed;
+          for(let i=0;i<30;i++){
+            try{
+              const found=await resolveCurrentScope(env.READ_MODELS_KV,scope);
+              if(!found.usedFallback&&found.version===version&&found.sha256===result.payloadSha256&&parity(found.payload.snapshot,tc.snapshot)){confirmed=found;break}
+            }catch{}
+            await sleep(2000);
+          }
+          check(!!confirmed,'FINAL_PREPARED_READBACK_PENDING');
+          await checkCanonical();
+          const sourceAfter=await resolveCurrentScope(env.READ_MODELS_KV,'access:'+sourceScope);
+          check(sourceAfter.sha256===sourceBefore.sha256,'REFERENCE_PREPARED_CHANGED');
+          console.log(JSON.stringify({marker:'TARGET_PREPARED_RECONCILED_PASS',core:135,vr:13,preLessonOnly:0,canonicalUnchanged:true,referenceUnchanged:true,preparedWrites:writes,studentProfileWrites:0,d1Writes:0,currentPointerVerified:true}));
+          NODE
