@@ -22,6 +22,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { createHash } from 'node:crypto';
+          import { planBatchTransfer } from './worker/src/admin-student-batch-transfer-plan.js';
           import { SCOPE_SALT_KEY, opaqueAccessScopeId, resolveCurrentScope, globalToCatalogue, stableStringify, assertCanonicalAccessProjected } from './worker/src/access-read-model-sync.js';
           import { loadStudentAccessInput, compileAuthoritativeAccessScope, assertReadModelReconciliationReady } from './worker/src/access-read-model-sync-v2.js';
           const token=process.env.CLOUDFLARE_API_TOKEN, account=process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -46,6 +47,26 @@ jobs:
           const active=r=>r.effective_from<=date&&(!r.effective_to||date<r.effective_to)&&(!r.batch_active_from||r.batch_active_from<=date)&&(!r.batch_active_to||date<r.batch_active_to);
           const access=s=>Object.fromEntries(Object.entries(s.lessonAccess||{}).filter(([,v])=>!v.blocked&&(v.core||v.vr||v.preLessonOnly)).map(([k,v])=>[k,[!!v.core,!!v.vr,!!v.preLessonOnly]]));
           const compare=(a,b)=>Object.keys(a).filter(k=>stableStringify(a[k])!==stableStringify(b[k]??null)).length;
+          const [referenceId,targetId]=selected.map(x=>x[0]);
+          const refScope=await opaqueAccessScopeId(referenceId,salt),targetScope=await opaqueAccessScopeId(targetId,salt);
+          const parity=(a,b)=>{const x={...a},y={...b};delete x.asOfDate;delete y.asOfDate;return stableStringify(x)===stableStringify(y)};
+          const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+          let verified=false;
+          for(let i=0;i<50;i++){
+            const [reference,target]=await Promise.all([loadStudentAccessInput(env,referenceId,date),loadStudentAccessInput(env,targetId,date)]);
+            const rp=compileAuthoritativeAccessScope(reference,catalogue,refScope,date);
+            const tp=compileAuthoritativeAccessScope(target,catalogue,targetScope,date);
+            const [rs,ts]=await Promise.all([resolveCurrentScope(env.READ_MODELS_KV,'access:'+refScope),resolveCurrentScope(env.READ_MODELS_KV,'access:'+targetScope)]);
+            if(!rs.usedFallback&&!ts.usedFallback&&parity(rp.snapshot,rs.payload.snapshot)&&parity(tp.snapshot,ts.payload.snapshot)){
+              const plan=planBatchTransfer({targetId,referenceId,target,reference,catalogue,targetScope,referenceScope:refScope,date});
+              const pending=(await query("SELECT COUNT(*) AS n FROM student_batch_transfers WHERE state='pending' AND target_id IN (?,?)",[targetId,referenceId]))[0].n;
+              if(pending!==0)throw Error('TRANSFER_PENDING');
+              console.log(JSON.stringify({marker:'INDEPENDENT_TRANSFER_PREVIEW_PASS',targetBatches:plan.oldKeys,referenceBatches:plan.newKeys,before:plan.summary.before,after:plan.summary.after,addedCore:plan.summary.addedCore.length,addedVr:plan.summary.addedVr.length,removedCore:plan.summary.removedCore.length,removedVr:plan.summary.removedVr.length,requiresRemovalConsent:plan.summary.needsRemovalConsent,writeCount:0}));
+              verified=true;break;
+            }
+            await sleep(2000);
+          }
+          if(!verified)throw Error('CURRENT_PREPARED_PARITY_NOT_YET_VERIFIED');
           const records=[];
           for(const [id] of selected){
             const input=await loadStudentAccessInput(env,id,date);
