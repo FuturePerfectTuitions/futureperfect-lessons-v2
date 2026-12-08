@@ -1,0 +1,158 @@
+name: Portal V2 scoped batch parity transfer
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portal-v2-batch-parity-apply-20261208.yml']
+permissions:
+  contents: read
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Guarded single-student batch transfer and exact effective access reconciliation
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { createHash } from 'node:crypto';
+          import { SCOPE_SALT_KEY, opaqueAccessScopeId, resolveCurrentScope, globalToCatalogue, stableStringify, assertCanonicalAccessProjected, pointerKey } from './worker/src/access-read-model-sync.js';
+          import { loadStudentAccessInput, compileAuthoritativeAccessScope, assertReadModelReconciliationReady, refreshStudentAccessReadModel } from './worker/src/access-read-model-sync-v2.js';
+          const token=process.env.CLOUDFLARE_API_TOKEN, account=process.env.CLOUDFLARE_ACCOUNT_ID;
+          if(!token||!account) throw Error('CLOUDFLARE_CREDENTIALS_MISSING');
+          const base='https://api.cloudflare.com/client/v4/accounts/'+account;
+          const expected={STUDENTS_KV:'c9723c8806334e4ea54d1b456d31b794',READ_MODELS_KV:'77b35165c8694087bc1b0515c35a7e89',DB:'97250a54-fa91-45ad-a002-3c4566b1fc38'};
+          async function req(path,opts={},raw=false){const r=await fetch(base+path,{...opts,headers:{Authorization:'Bearer '+token,...opts.headers}});if(!r.ok)throw Error('CLOUDFLARE_HTTP_'+r.status);const t=await r.text();if(raw)return t;const b=JSON.parse(t);if(!b.success)throw Error('CLOUDFLARE_API_FAILED');return b;}
+          const settings=(await req('/workers/scripts/fpt-portal-v2-worker/settings')).result;
+          for(const [name,id] of Object.entries(expected)){const b=settings.bindings.find(b=>b.name===name);if((name==='DB'?(b?.database_id||b?.id):b?.namespace_id)!==id)throw Error('PRODUCTION_BINDING_DRIFT_'+name);}
+          const kv=(ns,key)=>req('/storage/kv/namespaces/'+expected[ns]+'/values/'+encodeURIComponent(key),{},true);
+          async function query(sql,params=[]){if(!/^\s*(SELECT|PRAGMA)\b/i.test(sql))throw Error('READ_ONLY');return (await req('/d1/database/'+expected.DB+'/query',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sql,params})})).result[0].results;}
+          const db={prepare(sql){return {bind(...params){return {...this,params}},async all(){return {results:await query(sql,this.params||[])}}}}};
+          const env={DB:db,STUDENTS_KV:{async get(k,o){const t=await kv('STUDENTS_KV',k);return o?.type==='json'?JSON.parse(t):t}},READ_MODELS_KV:{get:k=>kv('READ_MODELS_KV',k),put:()=>{throw Error('READ_ONLY')}}};
+          await assertReadModelReconciliationReady(env);
+          const selectors=['d3063561ea7340edab0a17b4ce6f2bcf74affee68e953f6351b85cef4b1e27dd','1a417984f748edf060e51ae440eac1614c279c87dc9bad0d6396f0e248b0253e'];
+          const ids=(await query('SELECT portal_user_id_norm AS id FROM student_batch_assignments UNION SELECT portal_user_id_norm AS id FROM lesson_entitlements UNION SELECT portal_user_id_norm AS id FROM online_prelesson_entitlements')).map(r=>r.id);
+          const selected=selectors.map(hash=>ids.filter(id=>createHash('sha256').update(id).digest('hex')===hash));
+          if(selected.some(x=>x.length!==1))throw Error('SCOPED_IDENTITY_LOOKUP_FAILED');
+          const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+          const salt=await kv('READ_MODELS_KV',SCOPE_SALT_KEY);
+          const catalogue=globalToCatalogue((await resolveCurrentScope(env.READ_MODELS_KV,'global')).payload);
+          const active=r=>r.effective_from<=date&&(!r.effective_to||date<r.effective_to)&&(!r.batch_active_from||r.batch_active_from<=date)&&(!r.batch_active_to||date<r.batch_active_to);
+          const access=s=>Object.fromEntries(Object.entries(s.lessonAccess||{}).filter(([,v])=>!v.blocked&&(v.core||v.vr||v.preLessonOnly)).map(([k,v])=>[k,[!!v.core,!!v.vr,!!v.preLessonOnly]]));
+          const compare=(a,b)=>Object.keys(a).filter(k=>stableStringify(a[k])!==stableStringify(b[k]??null)).length;
+          const [sourceId,targetId]=selected.map(x=>x[0]);
+          const norm=v=>String(v??'').trim().toLowerCase();
+          const sorted=a=>[...new Set(a||[])].sort();
+          const eq=(a,b)=>stableStringify(a)===stableStringify(b);
+          const fail=(condition,code)=>{if(!condition)throw Error(code)};
+          const sourceKey='user:'+sourceId,targetKey='user:'+targetId;
+          const sourceScope=await opaqueAccessScopeId(sourceId,salt),targetScope=await opaqueAccessScopeId(targetId,salt);
+          const sourceRaw=await kv('STUDENTS_KV',sourceKey),targetRaw=await kv('STUDENTS_KV',targetKey);
+          const source=await loadStudentAccessInput(env,sourceId,date),target=await loadStudentAccessInput(env,targetId,date);
+          for(const [id,input,raw] of [[sourceId,source,sourceRaw],[targetId,target,targetRaw]]){
+            fail(norm(input.user.portalUserId||id)===id&&eq(input.user,JSON.parse(raw)),'STUDENT_IDENTITY_DRIFT');
+            fail(!['disabled','withdrawn','expired','inactive'].includes(norm(input.user.accountStatus||input.user.status||'active'))&&!id.startsWith('trial')&&!input.user.isAdmin&&!input.user.superuser,'NON_ORDINARY_STUDENT');
+          }
+          const compile=(input,scope)=>{const c=compileAuthoritativeAccessScope(input,catalogue,scope,date);assertCanonicalAccessProjected(input,c);return c.snapshot};
+          const sourceSnap=compile(source,sourceScope),targetSnap=compile(target,targetScope);
+          for(const [scope,snap] of [[sourceScope,sourceSnap],[targetScope,targetSnap]]) {
+            const prepared=(await resolveCurrentScope(env.READ_MODELS_KV,'access:'+scope)).payload.snapshot;
+            fail(eq(access(prepared),access(snap)),'CANONICAL_PREPARED_DRIFT');
+          }
+          const batchKeys=i=>sorted(i.batchAssignments.filter(active).map(x=>x.batch_key));
+          fail(eq(batchKeys(source),['Y511FE','Y511FM'])&&eq(batchKeys(target),['Y511OE1','Y511OM1']),'EXPECTED_BATCH_DRIFT');
+          fail(source.batchAssignments.filter(active).length===2&&target.batchAssignments.filter(active).length===2,'UNEXPECTED_ACTIVE_ASSIGNMENT_COUNT');
+          fail(!source.user.batches?.length&&!target.user.batches?.length,'LEGACY_PROFILE_BATCH_PRESENT');
+          fail(source.user.vrEligible===true&&target.user.vrEligible===true,'VR_ELIGIBILITY_DRIFT');
+          fail(eq(sorted(source.user.fullLibraries),sorted(target.user.fullLibraries))&&eq(sorted(sourceSnap.specialAreas),sorted(targetSnap.specialAreas)),'LIBRARY_OR_SPECIAL_DRIFT');
+          fail(!source.onlinePreLessonEntitlements.length&&!target.onlinePreLessonEntitlements.length,'PRELESSON_ROWS_PRESENT');
+          const s=access(sourceSnap),t=access(targetSnap);
+          const missingCore=Object.keys(s).filter(k=>s[k][0]&&!t[k]?.[0]);
+          const missingVr=Object.keys(s).filter(k=>s[k][1]&&!t[k]?.[1]);
+          const excessCore=Object.keys(t).filter(k=>t[k][0]&&!s[k]?.[0]);
+          const excessVr=Object.keys(t).filter(k=>t[k][1]&&!s[k]?.[1]);
+          const counts=a=>[Object.values(a).filter(v=>v[0]).length,Object.values(a).filter(v=>v[1]).length,Object.values(a).filter(v=>v[2]).length];
+          fail(eq(counts(s),[143,46,0])&&eq(counts(t),[135,13,0])&&missingCore.length===9&&missingVr.length===34&&excessCore.length===1&&excessVr.length===1,'PRECHECK_GRANT_DELTA_DRIFT');
+          // Preserve the existing earned row and timestamps; deactivate only the excess access flags.
+          fail(eq(excessCore,excessVr),'EXCESS_CORE_VR_NOT_SAME_LESSON');
+          const excess=target.entitlements.find(x=>x.lesson_id===excessCore[0]);
+          fail(excess&&Number(excess.core_access)===1&&Number(excess.vr_access)===1,'EXCESS_EARNED_ROW_DRIFT');
+          fail(!(target.user.blockedLessons||[]).some(k=>s[k]),'SOURCE_ACCESS_BLOCKED_ON_TARGET');
+          const next=structuredClone(target.user);
+          const oldManual=next.manualAccess||{};
+          fail(!(oldManual.coreLessons||[]).some(k=>excessCore.includes(k))&&!(oldManual.vrLessons||[]).some(k=>excessVr.includes(k)),'EXCESS_MANUAL_ACCESS_DRIFT');
+          next.manualAccess={...oldManual,coreLessons:sorted([...(oldManual.coreLessons||[]),...missingCore]),vrLessons:sorted([...(oldManual.vrLessons||[]),...missingVr])};
+          const now=new Date().toISOString();
+          const activeTarget=target.batchAssignments.filter(active);
+          const activeSource=source.batchAssignments.filter(active);
+          fail(activeTarget.every(x=>x.effective_from<date)&&activeSource.every(x=>!x.effective_to),'ASSIGNMENT_DATES_NOT_SUPPORTED');
+          fail(!target.batchAssignments.some(x=>x.effective_from>date),'FUTURE_ASSIGNMENT_EXISTS');
+          const nextAssignments=target.batchAssignments.map(x=>activeTarget.includes(x)?{...x,effective_to:date}:x).concat(activeSource.map(x=>({...x,portal_user_id_norm:targetId,effective_from:date,effective_to:null})));
+          const nextEntitlements=target.entitlements.map(x=>x.lesson_id===excess.lesson_id?{...x,core_access:0,vr_access:0}:x);
+          const projected={...target,user:next,batchAssignments:nextAssignments,entitlements:nextEntitlements};
+          const requireParity=snap=>{fail(eq(access(snap),s),'EXACT_EFFECTIVE_PARITY_FAILED');fail(eq(sorted(snap.fullViewIds),sorted(sourceSnap.fullViewIds))&&eq(sorted(snap.specialAreas),sorted(sourceSnap.specialAreas)),'LIBRARY_SPECIAL_PARITY_FAILED');for(const v of sourceSnap.views.filter(v=>/11plus|maths-level/.test(v.viewId)&&!v.lockedPreview)){const other=snap.views.find(x=>x.viewId===v.viewId);fail(other&&!other.lockedPreview&&other.openLessonCount===v.openLessonCount,'SUBJECT_VIEW_PARITY_FAILED')}};
+          const dry=compile(projected,targetScope);
+          requireParity(dry);
+          fail(eq(batchKeys(projected),batchKeys(source)),'PROJECTED_BATCH_PARITY_FAILED');
+          const masked=o=>{const a=structuredClone(o);delete a.manualAccess;return a};
+          fail(eq(masked(next),masked(target.user)),'UNRELATED_PROFILE_FIELD_CHANGED');
+          console.log(JSON.stringify({marker:'SCOPED_TRANSFER_DRY_RUN_PASS',coreGrants:missingCore.length,vrGrants:missingVr.length,earnedRowsRetainedButDeactivated:1,oldAssignmentsEnded:2,newAssignments:2,projectedCore:counts(access(dry))[0],projectedVr:counts(access(dry))[1]}));
+          const assignmentRows=await query('SELECT assignment_id,batch_key,effective_from,effective_to,created_at,updated_at FROM student_batch_assignments WHERE portal_user_id_norm=? ORDER BY assignment_id',[targetId]);
+          const oldRows=assignmentRows.filter(x=>activeTarget.some(a=>a.batch_key===x.batch_key&&a.effective_from===x.effective_from));
+          fail(oldRows.length===2&&oldRows.every(x=>x.effective_to===null),'ACTIVE_ASSIGNMENT_ROW_DRIFT');
+          const freshSource=await loadStudentAccessInput(env,sourceId,date),freshTarget=await loadStudentAccessInput(env,targetId,date);
+          fail(eq(freshSource,source)&&eq(freshTarget,target),'CONCURRENT_SOURCE_OR_TARGET_CHANGE');
+          fail(await kv('STUDENTS_KV',sourceKey)===sourceRaw&&await kv('STUDENTS_KV',targetKey)===targetRaw,'CONCURRENT_PROFILE_CHANGE');
+          const d1path='/d1/database/'+expected.DB+'/query';
+          const batch=async items=>{const out=await req(d1path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({batch:items})});fail(Array.isArray(out.result)&&out.result.length===items.length&&out.result.every(x=>x.success===true),'D1_BATCH_FAILED');return out.result};
+          const q=(sql,params)=>({sql,params:params.map(x=>String(x??''))});
+          const forward=[
+            ...oldRows.map(x=>q("UPDATE student_batch_assignments SET effective_to=?,updated_at=? WHERE portal_user_id_norm=? AND assignment_id=? AND effective_to IS NULL AND updated_at=?",[date,now,targetId,x.assignment_id,x.updated_at])),
+            ...activeSource.map(x=>q("INSERT INTO student_batch_assignments (portal_user_id_norm,batch_key,effective_from,effective_to,created_at,updated_at) VALUES (?,?,?,NULL,?,?)",[targetId,x.batch_key,date,now,now])),
+            q("UPDATE lesson_entitlements SET core_access=0,vr_access=0 WHERE portal_user_id_norm=? AND lesson_id=? AND core_access=1 AND vr_access=1",[targetId,excess.lesson_id])
+          ];
+          const reverse=[
+            ...activeSource.map(x=>q("DELETE FROM student_batch_assignments WHERE portal_user_id_norm=? AND batch_key=? AND effective_from=? AND created_at=? AND updated_at=?",[targetId,x.batch_key,date,now,now])),
+            ...oldRows.map(x=>q("UPDATE student_batch_assignments SET effective_to=NULL,updated_at=? WHERE portal_user_id_norm=? AND assignment_id=? AND effective_to=? AND updated_at=?",[x.updated_at,targetId,x.assignment_id,date,now])),
+            q("UPDATE lesson_entitlements SET core_access=1,vr_access=1 WHERE portal_user_id_norm=? AND lesson_id=? AND core_access=0 AND vr_access=0",[targetId,excess.lesson_id])
+          ];
+          const prefix=pointerKey('access:'+targetScope).slice(0,-'current'.length);
+          async function put(ns,key,value){fail((ns==='STUDENTS_KV'&&key===targetKey)||(ns==='READ_MODELS_KV'&&key.startsWith(prefix)&&(key.endsWith(':current')||key.includes(':version:'))),'UNSCOPED_KV_WRITE');await req('/storage/kv/namespaces/'+expected[ns]+'/values/'+encodeURIComponent(key),{method:'PUT',headers:{'content-type':'text/plain; charset=utf-8'},body:String(value)})}
+          const liveEnv={...env,READ_MODELS_KV:{get:k=>kv('READ_MODELS_KV',k),put:(k,v)=>put('READ_MODELS_KV',k,v)}};
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+          async function poll(f){for(let i=0;i<24;i++){try{const value=await f();if(value)return value}catch{}await sleep(2500)}throw Error('READBACK_TIMEOUT')}
+          const nextRaw=JSON.stringify(next);
+          let d1Attempted=false,profileAttempted=false;
+          try{
+            d1Attempted=true;
+            const result=await batch(forward);
+            fail(result.every(x=>Number(x.meta?.changes)===1),'D1_ROW_COUNT_MISMATCH');
+            profileAttempted=true;
+            await put('STUDENTS_KV',targetKey,nextRaw);
+            const confirmed=await poll(async()=>{const x=await loadStudentAccessInput(env,targetId,date);if(!eq(x.user,next)||!eq(batchKeys(x),batchKeys(source))||!eq(x.entitlements.map(r=>[r.lesson_id,r.core_access,r.vr_access]).sort(),nextEntitlements.map(r=>[r.lesson_id,r.core_access,r.vr_access]).sort()))return null;const snap=compile(x,targetScope);requireParity(snap);return x});
+            fail(eq(masked(confirmed.user),masked(target.user)),'IDENTITY_OR_NONACCESS_PROFILE_CHANGED');
+            const published=await refreshStudentAccessReadModel(liveEnv,targetId,{asOfDate:date});
+            await poll(async()=>{const x=await resolveCurrentScope(liveEnv.READ_MODELS_KV,'access:'+targetScope);if(x.version!==published.version||x.sha256!==published.sha256)return null;requireParity(x.payload.snapshot);return x});
+            fail(eq(await loadStudentAccessInput(env,sourceId,date),source),'SOURCE_CHANGED_DURING_TRANSFER');
+            const finalAssignments=await query('SELECT batch_key,effective_from,effective_to FROM student_batch_assignments WHERE portal_user_id_norm=?',[targetId]);
+            fail(oldRows.every(x=>finalAssignments.some(y=>y.batch_key===x.batch_key&&y.effective_from===x.effective_from&&y.effective_to===date)),'ASSIGNMENT_HISTORY_NOT_PRESERVED');
+            console.log(JSON.stringify({marker:'SCOPED_PRODUCTION_TRANSFER_PASS',batches:batchKeys(confirmed),core:143,vr:46,preLessonOnly:0,missingCore:0,missingVr:0,excessCore:0,excessVr:0,manualCoreAdded:9,manualVrAdded:34,priorEarnedRowsPreserved:target.entitlements.length,priorExcessGrantDeactivated:1,oldAssignmentsPreserved:2,sourceUnchanged:true,identityPreserved:true,canonicalReadback:true,preparedReadback:true}));
+          }catch(e){
+            console.log('TRANSFER_ERROR_'+String(e.message||e).replace(/[^A-Za-z0-9_]/g,'_').slice(0,100));
+            try{
+              if(profileAttempted){const current=await kv('STUDENTS_KV',targetKey);fail(current===nextRaw||current===targetRaw,'CONCURRENT_TARGET_PROFILE_DURING_ROLLBACK');if(current===nextRaw)await put('STUDENTS_KV',targetKey,targetRaw)}
+              if(d1Attempted)await batch(reverse);
+              await poll(async()=>{const x=await loadStudentAccessInput(env,targetId,date);return eq(x.user,target.user)&&eq(batchKeys(x),batchKeys(target))&&eq(access(compile(x,targetScope)),t)?x:null});
+              const p=await refreshStudentAccessReadModel(liveEnv,targetId,{asOfDate:date});
+              await poll(async()=>{const x=await resolveCurrentScope(liveEnv.READ_MODELS_KV,'access:'+targetScope);return x.version===p.version&&eq(access(x.payload.snapshot),t)?x:null});
+              console.log('SCOPED_TRANSFER_ROLLBACK_VERIFIED');
+            }catch{console.log('SCOPED_TRANSFER_ROLLBACK_NOT_VERIFIED')}
+            throw Error('SCOPED_TRANSFER_FAILED');
+          }
+          NODE
