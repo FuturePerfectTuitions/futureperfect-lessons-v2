@@ -193,4 +193,4 @@ export async function handleAdminBatchManagerV2(request, env) {
   return handleCreate(request, env);
 }
 
-export { CREATE_PATH, validBatchKey, validIsoDate, batchActiveOn };
+export { CREATE_PATH, validBatchKey, validIsoDate, batchActiveOn, adminSessionAuthorised, allowedOrigin, json as adminBatchJson };

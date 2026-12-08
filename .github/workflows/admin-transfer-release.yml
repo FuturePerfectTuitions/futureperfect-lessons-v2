@@ -1,0 +1,158 @@
+name: Guarded Admin batch transfer feature release
+
+on:
+  push:
+    branches: [feat/admin-transfer-student-batch]
+    paths: ['.github/workflows/admin-transfer-release.yml']
+
+permissions:
+  contents: read
+concurrency:
+  group: portal-v2-admin-transfer-feature-release
+  cancel-in-progress: false
+env:
+  EXPECTED_BASE: fed0a881c142997c41e924b7a0e5595f31241a14
+  EXPECTED_LIVE_MODULE_SHA256: ffe8270fca8b8c181ad6da7c1e9ed00c88fed46b419591ae71d7305efab66c06
+  EXPECTED_BINDINGS_SHA256: 40be1485b1530be4e8800c780d4f4fc1f82b154e9860126ae64b3bc9b8dddd86
+  WORKER_NAME: fpt-portal-v2-worker
+  WRANGLER_VERSION: 4.125.0
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify release is narrowly based on the accepted main
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse origin/main)" = "$EXPECTED_BASE"
+          git merge-base --is-ancestor "$EXPECTED_BASE" HEAD
+          diff -u <(printf '%s\n' worker/src/admin-batch-manager-v2.js worker/src/admin-student-batch-transfer-plan.js worker/src/admin-student-batch-transfer.js worker/src/index-admin-tools.js | sort) <(git diff --name-only "$EXPECTED_BASE" HEAD -- worker/src worker/wrangler.toml ops/deploy_current_worker_preserve.sh | sort)
+          grep -Fq 'main = "src/index-step11-year6-catalogue-boundary.js"' worker/wrangler.toml
+      - name: Run synthetic transfer, Admin, protected resource and shared Worker regressions
+        run: |
+          set -euo pipefail
+          for test in admin-student-batch-transfer-verification admin-student-manager-verification admin-tools-ui-verification admin-portal-login-lookup-verification admin-trial-manager-verification admin-import-auto-process-static-verification admin-lesson-release-import-verification access-read-model-sync-v2-verification access-read-model-reconciliation-verification admin-import-manual-email-verification parent-email-import-verification parent-email-idempotency-verification y6-sats-direct-release-verification year6-catalogue-boundary-verification final-maths-equivalent-navigation-verification cp12-quiz-redeem-v2 admin-superuser-static-verification admin-resource-replace-consistency-verification admin-resource-replace-filename-consistency-verification; do
+            node "tests/$test.mjs"
+          done
+          node tests/admin-tabs-logout-browser.mjs
+      - name: Build complete forward-only Worker candidate without publishing
+        run: |
+          set -euo pipefail
+          node --experimental-default-type=module scripts/phase11-apply-package.mjs --write-dir /tmp/transfer-preflight >/tmp/transfer-preflight.log
+          npx --yes wrangler@"$WRANGLER_VERSION" deploy --config worker/wrangler.toml --dry-run --outdir /tmp/transfer-worker
+          for marker in '/api/v1/admin/students/transfer-batch' 'TRANSFER_JOURNAL_COMPLETION_PENDING' '/api/v1/quiz-bridge/redeem' '/api/v1/admin/lesson-releases/confirm' 'replace-resource-consistency-v1' 'trial-runtime-access-v2' 'maths-equivalent-navigation-final-v8-owner-fast-home' 'PDF_FILENAME_INVALID'; do
+            grep -aFRq "$marker" /tmp/transfer-worker
+          done
+          echo TRANSFER_RELEASE_DRY_RUN_PASS
+
+  release:
+    if: github.repository == 'FuturePerfectTuitions/futureperfect-lessons-v2' && github.ref == 'refs/heads/feat/admin-transfer-student-batch'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      DEPLOY_MESSAGE: Add signed Admin batch transfer tool while retaining existing Portal V2 capabilities
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconfirm exact production module, bindings, database and current main
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse origin/main)" = "$EXPECTED_BASE"
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          curl -fsS -D /tmp/worker-before.headers -H "$AUTH" "$API/workers/scripts/$WORKER_NAME" -o /tmp/worker-before.bin
+          curl -fsS -H "$AUTH" "$API/workers/scripts/$WORKER_NAME/settings" -o /tmp/settings-before.json
+          python3 - <<'PY'
+          import hashlib,json,re,os
+          from pathlib import Path
+          from email.parser import BytesParser
+          from email.policy import default
+          h=Path('/tmp/worker-before.headers').read_text('latin1')
+          m=re.search(r'(?im)^content-type:\s*([^\r\n]+)',h)
+          assert m
+          data=BytesParser(policy=default).parsebytes(('Content-Type: '+m.group(1).strip()+'\r\nMIME-Version: 1.0\r\n\r\n').encode()+Path('/tmp/worker-before.bin').read_bytes())
+          parts=list(data.iter_parts())
+          assert len(parts)==1
+          module=parts[0]
+          assert (module.get_filename() or module.get_param('name',header='content-disposition') or module.get_param('name'))=='index-step11-year6-catalogue-boundary.js'
+          assert hashlib.sha256(module.get_payload(decode=True)).hexdigest()==os.environ['EXPECTED_LIVE_MODULE_SHA256']
+          settings=json.loads(Path('/tmp/settings-before.json').read_text())['result']
+          assert settings['compatibility_date']=='2026-08-20'
+          bindings=sorted(settings['bindings'],key=lambda b:b['name'])
+          safe=[{'name':b['name'],'type':b['type']} if b['type']=='secret_text' else b for b in bindings]
+          assert hashlib.sha256(json.dumps(safe,sort_keys=True,separators=(',',':')).encode()).hexdigest()==os.environ['EXPECTED_BINDINGS_SHA256']
+          by={b['name']:b for b in bindings}
+          assert by['DB']['id']=='97250a54-fa91-45ad-a002-3c4566b1fc38'
+          assert by['STUDENTS_KV']['namespace_id']=='c9723c8806334e4ea54d1b456d31b794'
+          assert by['READ_MODELS_KV']['namespace_id']=='77b35165c8694087bc1b0515c35a7e89'
+          assert by['PARENT_EMAIL_TEST_TO']['text']==''
+          print('EXACT_LIVE_BASELINE_AND_BINDINGS_PASS')
+          PY
+      - name: Apply only the additive empty transfer journal schema
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The migration contains only CREATE TABLE and CREATE UNIQUE INDEX.
+          # No student, entitlement, profile, lesson, email or session mutation.
+          cat > /tmp/fpt-transfer-schema.toml <<'TOML'
+          name = "fpt-portal-v2-worker"
+          compatibility_date = "2026-08-20"
+          [[d1_databases]]
+          binding = "DB"
+          database_name = "fpt_portal_v2_db"
+          database_id = "97250a54-fa91-45ad-a002-3c4566b1fc38"
+          TOML
+          npx --yes wrangler@"$WRANGLER_VERSION" d1 execute fpt_portal_v2_db --config /tmp/fpt-transfer-schema.toml --remote --file worker/migrations/0012_student_batch_transfers.sql --json >/tmp/schema-migration-result.json
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          curl -fsS -H "$AUTH" -H 'Content-Type: application/json' --data '{"sql":"SELECT name, type FROM sqlite_master WHERE name IN (\u0027student_batch_transfers\u0027,\u0027idx_student_batch_transfer_pending\u0027);"}' "$API/d1/database/97250a54-fa91-45ad-a002-3c4566b1fc38/query" -o /tmp/schema-after.json
+          jq -e '.success == true and ([.result[0].results[].name]|sort)==["idx_student_batch_transfer_pending","student_batch_transfers"]' /tmp/schema-after.json >/dev/null
+          curl -fsS -H "$AUTH" -H 'Content-Type: application/json' --data '{"sql":"SELECT COUNT(*) AS n FROM student_batch_transfers"}' "$API/d1/database/97250a54-fa91-45ad-a002-3c4566b1fc38/query" | jq -e '.success == true and .result[0].results[0].n == 0' >/dev/null
+          echo EMPTY_TRANSFER_JOURNAL_SCHEMA_PASS
+      - name: Deploy existing composed shared Worker through standard preservation script
+        run: |
+          set -euo pipefail
+          bash ops/deploy_current_worker_preserve.sh
+      - name: Verify deployed feature, unchanged bindings and protected live endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          curl -fsS -H "$AUTH" "$API/workers/scripts/$WORKER_NAME" -o /tmp/worker-after.bin
+          for marker in '/api/v1/admin/students/transfer-batch' 'TRANSFER_JOURNAL_COMPLETION_PENDING' '/api/v1/quiz-bridge/redeem' '/api/v1/admin/lesson-releases/confirm' 'replace-resource-consistency-v1' 'trial-runtime-access-v2' 'maths-equivalent-navigation-final-v8-owner-fast-home' 'PDF_FILENAME_INVALID'; do
+            grep -aFq "$marker" /tmp/worker-after.bin
+          done
+          curl -fsS -H "$AUTH" "$API/workers/scripts/$WORKER_NAME/settings" -o /tmp/settings-after.json
+          jq -cS '[.result.bindings[] | if .type=="secret_text" then {name,type} else . end] | sort_by(.name)' /tmp/settings-before.json >/tmp/bindings-before.json
+          jq -cS '[.result.bindings[] | if .type=="secret_text" then {name,type} else . end] | sort_by(.name)' /tmp/settings-after.json >/tmp/bindings-after.json
+          cmp -s /tmp/bindings-before.json /tmp/bindings-after.json
+          BASE='https://fpt-portal-v2-worker.futureperfectlessons.workers.dev'
+          ORIGIN='https://futureperfecttuitions.github.io'
+          for action in preview confirm resume; do
+            status="$(curl -sS --max-time 20 -o /tmp/probe.json -w '%{http_code}' -X POST -H "Origin: $ORIGIN" -H 'content-type: application/json' --data '{}' "$BASE/api/v1/admin/students/transfer-batch/$action")"
+            test "$status" = 401
+            jq -e '.error=="UNAUTHORISED"' /tmp/probe.json >/dev/null
+            status="$(curl -sS --max-time 20 -o /tmp/preflight.json -D /tmp/preflight.headers -w '%{http_code}' -X OPTIONS -H "Origin: $ORIGIN" -H 'Access-Control-Request-Method: POST' "$BASE/api/v1/admin/students/transfer-batch/$action")"
+            test "$status" = 200
+            grep -iFq "access-control-allow-origin: $ORIGIN" /tmp/preflight.headers
+          done
+          for path in /api/v1/admin/lesson-releases/confirm /api/v1/quiz-bridge/redeem /api/v1/admin/resources/lesson; do
+            status="$(curl -sS --max-time 20 -o /tmp/protected.json -w '%{http_code}' -X POST -H 'content-type: application/json' --data '{}' "$BASE$path")"
+            test "$status" = 401 || test "$status" = 403
+          done
+          echo ADMIN_TRANSFER_BACKEND_LIVE_PROTECTED_PASS

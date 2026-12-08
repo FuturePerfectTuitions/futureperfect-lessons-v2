@@ -65,7 +65,7 @@ try {
     // Synthetic layout exposure only; no authenticated production requests.
     $('loginCard').classList.add('hidden');$('importCard').classList.remove('hidden');
     const tabs=[...document.querySelectorAll('#adminToolTabs [role=tab]')];
-    const expected=['Lesson Release Import','Create Student Login','Portal Login Details','Create Trial ID','Replace Resource'];
+    const expected=['Lesson Release Import','Create Student Login','Transfer Student Batch','Portal Login Details','Create Trial ID','Replace Resource'];
     check(JSON.stringify(tabs.map(t=>t.textContent))===JSON.stringify(expected),'TAB_LABELS');
     check(!visible(document.querySelector('.admin-tools-grid')),'OLD_CARDS_VISIBLE');
     const selected=id=>{
@@ -79,7 +79,11 @@ try {
     tabs[2].click();tabs[1].click();
     check($('studentFirstName').value==='Synthetic','FORM_STATE_LOST');
     tabs[1].dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
-    selected('portalLookupSection');
+    selected('studentTransferSection');
+    $('transferTargetId').value='fixturetarget';
+    $('transferReferenceId').value='fixturereference';
+    tabs[3].click();tabs[2].click();
+    check($('transferTargetId').value==='fixturetarget'&&$('transferReferenceId').value==='fixturereference','TRANSFER_FORM_STATE_LOST');
     check(visible($('adminLogoutBtn')),'LOGOUT_NOT_VISIBLE');
     return true;
   }).toString()+")()");
@@ -91,7 +95,7 @@ try {
   await until(()=>evaluate("window.__adminFixtureReloaded===true&&document.readyState==='complete'"),'LOGOUT_DID_NOT_RELOAD');
   const after=await evaluate("({token:localStorage.getItem('fptAdminImportToken'),preference:localStorage.getItem('fixtureUnrelatedPreference'),loginVisible:!document.getElementById('loginCard').classList.contains('hidden'),toolsHidden:document.getElementById('importCard').classList.contains('hidden'),clearedInput:document.getElementById('studentFirstName').value})");
   assert.deepEqual(after,{token:null,preference:'preserve',loginVisible:true,toolsHidden:true,clearedInput:''});
-  console.log('ADMIN_TABS_LOGOUT_BROWSER_PASS');
+  console.log('ADMIN_TRANSFER_TABS_LOGOUT_BROWSER_PASS');
 } finally {
   socket?.close();chrome.kill();await new Promise(resolve=>server.close(resolve));
   await fs.rm(profile,{recursive:true,force:true}).catch(()=>{});

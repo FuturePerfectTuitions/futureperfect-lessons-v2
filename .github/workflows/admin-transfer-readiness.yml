@@ -1,0 +1,66 @@
+name: Batch transfer production readiness audit (read only)
+on:
+  push:
+    branches: [feat/admin-transfer-student-batch]
+    paths: ['.github/workflows/admin-transfer-readiness.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Verify current shared Worker composition and D1 schema without writes
+        shell: bash
+        run: |
+          set -euo pipefail
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          for N in 1 2; do
+            curl -fsS --max-time 30 -D "/tmp/worker-$N.headers" -H "$AUTH" "$API/workers/scripts/fpt-portal-v2-worker" -o "/tmp/worker-$N.bin"
+          done
+          curl -fsS -H "$AUTH" "$API/workers/scripts/fpt-portal-v2-worker/settings" -o /tmp/worker-settings.json
+          jq -e '.success == true' /tmp/worker-settings.json >/dev/null
+          python3 - <<'PY'
+          import hashlib,json,re
+          from pathlib import Path
+          from email.parser import BytesParser
+          from email.policy import default
+          hashes=[]
+          for n in (1,2):
+              h=Path(f'/tmp/worker-{n}.headers').read_text('latin1')
+              m=re.search(r'(?im)^content-type:\s*([^\r\n]+)',h)
+              assert m
+              data=BytesParser(policy=default).parsebytes(('Content-Type: '+m.group(1).strip()+'\r\nMIME-Version: 1.0\r\n\r\n').encode()+Path(f'/tmp/worker-{n}.bin').read_bytes())
+              assert data.is_multipart()
+              parts=list(data.iter_parts())
+              assert len(parts)==1
+              mod=parts[0]
+              name=mod.get_filename() or mod.get_param('name',header='content-disposition') or mod.get_param('name')
+              print('LIVE_MODULE_NAME='+str(name))
+              assert name=='index-step11-year6-catalogue-boundary.js', 'LIVE_ENTRYPOINT_CHANGED'
+              raw=mod.get_payload(decode=True)
+              assert raw
+              for marker in [b'/api/v1/quiz-bridge/redeem',b'/api/v1/admin/lesson-releases/confirm',b'replace-resource-consistency-v1',b'trial-runtime-access-v2',b'maths-equivalent-navigation-final-v8-owner-fast-home',b'ADMIN_IMPORT_READ_MODEL_SYNC_FAILED']:
+                  assert marker in raw, marker
+              hashes.append(hashlib.sha256(raw).hexdigest())
+          assert hashes[0]==hashes[1]
+          settings=json.loads(Path('/tmp/worker-settings.json').read_text())['result']
+          assert settings['compatibility_date']=='2026-08-20'
+          bindings=sorted(settings['bindings'],key=lambda b:b['name'])
+          names={b['name'] for b in bindings}
+          assert {'STUDENTS_KV','LESSONS_KV','READ_MODELS_KV','DB','MATERIALS_R2','EMAIL','QUIZ_BRIDGE_SECRET','ADMIN_IMPORT_SESSION_SECRET'} <= names
+          safe=[{'name':b['name'],'type':b['type']} if b['type']=='secret_text' else b for b in bindings]
+          print('LIVE_MODULE_SHA256='+hashes[0])
+          print('BINDINGS_SHA256='+hashlib.sha256(json.dumps(safe,sort_keys=True,separators=(',',':')).encode()).hexdigest())
+          print('LIVE_COMPOSITION_READONLY_PASS')
+          PY
+          DBID="$(jq -r '[.result.bindings[]|select(.name=="DB" and .type=="d1")|.id][0] // ""' /tmp/worker-settings.json)"
+          test -n "$DBID"
+          curl -fsS -H "$AUTH" -H 'Content-Type: application/json' --data '{"sql":"SELECT name FROM sqlite_master WHERE type=\u0027table\u0027 AND name IN (\u0027student_batch_assignments\u0027,\u0027batch_definitions\u0027,\u0027lesson_entitlements\u0027,\u0027online_prelesson_entitlements\u0027,\u0027student_batch_transfers\u0027) ORDER BY name;"}' "$API/d1/database/$DBID/query" -o /tmp/schema-check.json
+          jq -e '.success == true and (.result[0].results | length >= 4)' /tmp/schema-check.json >/dev/null
+          jq -c '[.result[0].results[].name]' /tmp/schema-check.json
+          echo LIVE_SCHEMA_READONLY_PASS

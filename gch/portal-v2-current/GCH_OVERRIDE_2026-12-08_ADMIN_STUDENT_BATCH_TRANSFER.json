@@ -1,0 +1,41 @@
+{
+  "schema": "fpt.portal.gch.override.admin-student-batch-transfer.v1",
+  "date": "2026-12-08",
+  "scope": "ADMIN_LEGACY.StudentBatchTransfer",
+  "status": "BACKEND_LIVE_VERIFIED_PENDING_PAGES_READBACK_AND_OWNER_ACCEPTANCE",
+  "ownerRequirement": "Provide a reusable Transfer Student Batch tab: match an existing active student's same-programme current batches and effective access to a reference student; preview before confirming; preserve identity and history.",
+  "implementation": {
+    "frontend": "assets/admin-student-batch-transfer.js",
+    "html": "admin-import.html",
+    "tab": "Transfer Student Batch",
+    "backend": "worker/src/admin-student-batch-transfer.js",
+    "planner": "worker/src/admin-student-batch-transfer-plan.js",
+    "journal": "worker/migrations/0012_student_batch_transfers.sql",
+    "routes": [
+      "POST /api/v1/admin/students/transfer-batch/preview",
+      "POST /api/v1/admin/students/transfer-batch/confirm",
+      "POST /api/v1/admin/students/transfer-batch/resume"
+    ],
+    "auth": "Existing signed Admin session; no credentials or student history returned/copied. Preview is read-only, exact parity and fresh state checks precede explicit confirmation. Removals require explicit additional consent. D1 writes use atomic transaction and durable pending journal; resume verifies the same transfer after KV propagation, without reapplying canonical D1 mutations. Forward-only recovery.",
+    "limits": "Same-programme active normal students only, no PreLesson-only or future-assignment cases in this first version. Source roster remains external; update it separately for future lesson releases. Historical entitlement rows remain, but explicit removal can deactivate flags; review VR re-grant if a previously disabled lesson is subsequently imported."
+  },
+  "verification": {
+    "syntheticAndCombinedBrowserRun": 48144898815,
+    "readOnlyLiveReadinessRun": 48145136352,
+    "guardedProductionReleaseRun": 48145541198,
+    "liveWorkerVersion": "fa775de3-fbbb-4bbb-bca7-bb6b315cf807",
+    "result": "PASS",
+    "preservedBindings": true,
+    "protectedRoutes": true,
+    "emptyJournalVerified": true,
+    "studentRecordsMutated": false,
+    "authenticatedLiveTransfer": "NOT_PERFORMED; first owner-confirmed transfer pending",
+    "frontendLiveReadback": "PENDING"
+  },
+  "preserve": [
+    "Existing tabbed Admin layout and browser Logout",
+    "Shared composed Worker, quiz, importer, Trial, resource and email routes",
+    "Student login and Answer Pack credentials, unrelated profile fields and learning history",
+    "No parent email or CSV import triggered by feature deployment"
+  ]
+}
