@@ -59,7 +59,8 @@ jobs:
               '6.19-shared-video-variant-handling',
               '6.20-replace-resource-admin-verification-feedback',
               '6.21-replace-resource-student-uploaded-filename',
-              '6.22-admin-tabs-browser-logout'
+              '6.22-admin-tabs-browser-logout',
+              '6.23-admin-student-batch-transfer'
           }
           assert base['status'] == 'AUTHORITATIVE_CURRENT'
           assert replace_override['status'] == 'AUTHORITATIVE_CURRENT_OVERRIDE'
