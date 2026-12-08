@@ -34,7 +34,7 @@ jobs:
           const kv=(ns,key)=>req('/storage/kv/namespaces/'+expected[ns]+'/values/'+encodeURIComponent(key),{},true);
           async function query(sql,params=[]){if(!/^\s*(SELECT|PRAGMA)\b/i.test(sql))throw Error('READ_ONLY');return (await req('/d1/database/'+expected.DB+'/query',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sql,params})})).result[0].results;}
           const db={prepare(sql){return {bind(...params){return {...this,params}},async all(){return {results:await query(sql,this.params||[])}}}}};
-          const env={DB:db,STUDENTS_KV:{async get(k,o){const t=await kv('STUDENTS_KV',k);return o?.type==='json'?JSON.parse(t):t}},READ_MODELS_KV:{get:k=>kv('READ_MODELS_KV',k)}};
+          const env={DB:db,STUDENTS_KV:{async get(k,o){const t=await kv('STUDENTS_KV',k);return o?.type==='json'?JSON.parse(t):t}},READ_MODELS_KV:{get:k=>kv('READ_MODELS_KV',k),put:()=>{throw Error('READ_ONLY')}}};
           await assertReadModelReconciliationReady(env);
           const selectors=['d3063561ea7340edab0a17b4ce6f2bcf74affee68e953f6351b85cef4b1e27dd','1a417984f748edf060e51ae440eac1614c279c87dc9bad0d6396f0e248b0253e'];
           const ids=(await query('SELECT portal_user_id_norm AS id FROM student_batch_assignments UNION SELECT portal_user_id_norm AS id FROM lesson_entitlements UNION SELECT portal_user_id_norm AS id FROM online_prelesson_entitlements')).map(r=>r.id);
