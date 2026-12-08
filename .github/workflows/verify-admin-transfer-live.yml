@@ -1,0 +1,41 @@
+name: Verify live Admin transfer assets and route protection
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-admin-transfer-live.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read back exact Admin page and new transfer script
+        run: |
+          set -euo pipefail
+          BASE='https://futureperfecttuitions.github.io/futureperfect-lessons-v2'
+          for i in $(seq 1 12); do
+            if curl -fsSL --max-time 15 "$BASE/admin-import.html?verify=$GITHUB_SHA" -o /tmp/admin.html && curl -fsSL --max-time 15 "$BASE/assets/admin-student-batch-transfer.js?v=1&verify=$GITHUB_SHA" -o /tmp/transfer.js && curl -fsSL --max-time 15 "$BASE/assets/admin-tool-tabs.js?v=20261208-logout-1&verify=$GITHUB_SHA" -o /tmp/tabs.js && cmp -s admin-import.html /tmp/admin.html && cmp -s assets/admin-student-batch-transfer.js /tmp/transfer.js && cmp -s assets/admin-tool-tabs.js /tmp/tabs.js; then
+              grep -Fq 'id="transferConfirmBtn"' /tmp/admin.html
+              grep -Fq 'id="adminLogoutBtn"' /tmp/admin.html
+              echo TRANSFER_LIVE_EXACT_ASSET_READBACK_PASS
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: Verify all three live endpoints require Admin authentication
+        run: |
+          set -euo pipefail
+          BASE='https://fpt-portal-v2-worker.futureperfectlessons.workers.dev'
+          ORIGIN='https://futureperfecttuitions.github.io'
+          for action in preview confirm resume; do
+            status="$(curl -sS --max-time 15 -o /tmp/response.json -w '%{http_code}' -X POST -H "Origin: $ORIGIN" -H 'Content-Type: application/json' --data '{}' "$BASE/api/v1/admin/students/transfer-batch/$action")"
+            test "$status" = 401
+            jq -e '.error=="UNAUTHORISED"' /tmp/response.json >/dev/null
+            status="$(curl -sS --max-time 15 -D /tmp/headers -o /tmp/preflight.json -w '%{http_code}' -X OPTIONS -H "Origin: $ORIGIN" -H 'Access-Control-Request-Method: POST' "$BASE/api/v1/admin/students/transfer-batch/$action")"
+            test "$status" = 200
+            grep -iFq "access-control-allow-origin: $ORIGIN" /tmp/headers
+          done
+          echo TRANSFER_LIVE_AUTH_AND_PREFLIGHT_PASS
