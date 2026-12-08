@@ -56,6 +56,16 @@ jobs:
             const prepared=(await resolveCurrentScope(env.READ_MODELS_KV,'access:'+scope)).payload.snapshot;
             const summary=s=>({core:Object.values(access(s)).filter(x=>x[0]).length,vr:Object.values(access(s)).filter(x=>x[1]).length,preLessonOnly:Object.values(access(s)).filter(x=>x[2]).length,fullViews:s.fullViewIds,specialAreas:s.specialAreas,views:s.views.map(x=>({id:x.viewId,current:x.current,preview:x.lockedPreview,open:x.openLessonCount}))});
             console.log(JSON.stringify({role:records.length?'target':'source',activeAssignments:input.batchAssignments.filter(active).map(r=>({batch:r.batch_key,subject:r.subject,level:r.maths_level})),profileBatches:input.user.batches,profileAccessKeys:Object.keys(input.user).filter(k=>/batch|access|eligible|library|libraries|view|start|block|stream|level/i.test(k)),manualKeys:Object.keys(input.user.manualAccess||{}),vrEligible:input.user.vrEligible,fullLibraries:input.user.fullLibraries,earned:input.entitlements.length,preLessonRows:input.onlinePreLessonEntitlements.length,canonical:summary(canonical.snapshot),prepared:summary(prepared),canonicalPreparedDifferences:compare(access(canonical.snapshot),access(prepared))+compare(access(prepared),access(canonical.snapshot))}));
+            const live=await resolveCurrentScope(env.READ_MODELS_KV,'access:'+scope);
+            const a=canonical.snapshot,b=prepared;
+            const eq=(x,y)=>stableStringify(x)===stableStringify(y);
+            const fields=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>!eq(a[k],b[k]));
+            const lessonIds=[...new Set([...Object.keys(a.lessonAccess||{}),...Object.keys(b.lessonAccess||{})])];
+            const lessonDifferences=lessonIds.filter(k=>!eq(a.lessonAccess[k],b.lessonAccess[k]));
+            const lessonFields=[...new Set(lessonDifferences.flatMap(k=>[...new Set([...Object.keys(a.lessonAccess[k]||{}),...Object.keys(b.lessonAccess[k]||{})])].filter(f=>!eq(a.lessonAccess[k]?.[f],b.lessonAccess[k]?.[f]))))].sort();
+            const va=new Map(a.views.map(x=>[x.viewId,x])),vb=new Map(b.views.map(x=>[x.viewId,x]));
+            const viewFields=[...new Set([...va.keys(),...vb.keys()])].map(k=>({view:k,fields:[...new Set([...Object.keys(va.get(k)||{}),...Object.keys(vb.get(k)||{})])].filter(f=>!eq(va.get(k)?.[f],vb.get(k)?.[f]))})).filter(x=>x.fields.length);
+            console.log(JSON.stringify({marker:'SNAPSHOT_DIFFERENCE_DIAGNOSTIC',role:records.length?'target':'source',usedFallback:live.usedFallback,differentFields:fields,lessonDifferenceCount:lessonDifferences.length,lessonFields,viewFields,accountDifferenceFields:[...new Set([...Object.keys(a.account||{}),...Object.keys(b.account||{})])].filter(k=>!eq(a.account?.[k],b.account?.[k])),fullViewsEqual:eq(a.fullViewIds,b.fullViewIds),specialAreasEqual:eq(a.specialAreas,b.specialAreas),writeCount:0}));
             records.push({input,canonical:canonical.snapshot,prepared});
           }
           console.log(JSON.stringify({marker:'SCOPED_PRODUCTION_PREFLIGHT_PASS',sourceNotMatchedByTarget:compare(access(records[0].canonical),access(records[1].canonical)),targetNotMatchedBySource:compare(access(records[1].canonical),access(records[0].canonical)),writeCount:0}));
