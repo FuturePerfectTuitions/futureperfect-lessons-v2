@@ -31,8 +31,38 @@
       <p class="muted">Choose the job you want to do. Each tool uses the same signed Admin session.</p>
       <div class="admin-tools-grid">
         <div class="admin-tool"><h3>Create Trial ID</h3><p>Create, re-arm, disable or reset a Trial login and choose its Maths/English access.</p><button type="button" data-admin-target="trialManagerSection">Open Trial Login Manager</button></div>
+        <div class="admin-tool"><h3>Transfer Student Batch</h3><p>Move an existing student to a reference student's current batches and preview the exact access changes.</p><button type="button" data-admin-target="studentTransferSection">Open Transfer Student Batch</button></div>
         <div class="admin-tool"><h3>Replace Resource</h3><p>Replace an existing lesson PDF without creating a one-off GitHub workflow.</p><button type="button" data-admin-target="replaceResourceSection">Open Replace Resource</button></div>
         <div class="admin-tool"><h3>Lesson Release Import</h3><p>Process the latest FuturePerfectLive CSV and apply Portal lesson access changes.</p><button type="button" data-admin-target="lessonReleaseSection">Open Lesson Release Import</button></div>
+      </div>
+    </section>
+
+    <section class="admin-section" id="studentTransferSection">
+      <h2>Transfer Student Batch</h2>
+      <p class="muted">Move an existing student to another student's current Maths and/or English batches within the same teaching programme. Preview and confirm an exact match of effective lesson, VR, Full Library and special-area access. Login credentials and learning history are not copied.</p>
+      <div class="row">
+        <div><label for="transferTargetId">Student to move — Portal ID</label><input type="text" id="transferTargetId" autocomplete="off"></div>
+        <div><label for="transferReferenceId">Reference student — Portal ID</label><input type="text" id="transferReferenceId" autocomplete="off"></div>
+        <button type="button" id="transferPreviewBtn">Preview Transfer</button>
+      </div>
+      <div id="transferStatus" class="status hidden" role="status" aria-live="polite"></div>
+      <div id="transferPreviewBox" class="source-box hidden">
+        <div class="source-title">Review proposed transfer</div>
+        <p id="transferStudentSummary"></p>
+        <div class="table-wrap"><table><thead><tr><th>Access</th><th>Before</th><th>After</th></tr></thead><tbody id="transferAccessRows"></tbody></table></div>
+        <p id="transferGrantSummary"></p>
+        <div id="transferRemovalBox" class="hidden">
+          <p><strong>Existing access will be removed:</strong></p>
+          <ul id="transferRemovalList"></ul>
+          <p class="muted">Earned lesson records are retained, but excess access flags are disabled. Verify the student's VR access if a previously disabled lesson is released again through the CSV importer.</p>
+          <label><input type="checkbox" id="transferRemovalConsent"> I explicitly authorise removing the listed excess entitlements.</label>
+        </div>
+        <p class="muted">The external FuturePerfectLive roster must also use the destination batches for future releases. This tool does not edit that roster or send emails.</p>
+        <button type="button" id="transferConfirmBtn" disabled>Confirm Transfer</button>
+      </div>
+      <div id="transferPendingBox" class="source-box hidden">
+        <p>A transfer is pending verification. Resume its existing record; do not start a second transfer. No canonical batch changes will be repeated.</p>
+        <button type="button" id="transferResumeBtn">Resume Transfer Verification</button>
       </div>
     </section>
 
@@ -97,6 +127,7 @@
 <script src="assets/admin-import.js?v=20261123-session-folder-recovery"></script>
 <script src="assets/admin-trials.js"></script>
 <script src="assets/admin-create-batch.js"></script>
+<script src="assets/admin-student-batch-transfer.js?v=1"></script>
 <script src="assets/admin-replace-resource.js?v=20261028-student-filename-2"></script>
 </body>
 </html>
