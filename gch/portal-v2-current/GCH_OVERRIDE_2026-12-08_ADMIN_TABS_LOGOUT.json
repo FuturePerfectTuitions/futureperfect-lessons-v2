@@ -1,0 +1,20 @@
+{
+  "schema": "fpt.portal.gch.override.admin-tabs-logout.v1",
+  "date": "2026-12-08",
+  "scope": "ADMIN_LEGACY.NavigationAndBrowserSignOut",
+  "status": "SOURCE_BROWSER_VERIFIED_PENDING_LIVE_READBACK",
+  "ownerRequirement": "Use a tab bar and display only the selected tool; provide Logout in the authenticated console.",
+  "frontend": {
+    "html": "admin-import.html",
+    "script": "assets/admin-tool-tabs.js",
+    "defaultTab": "Lesson Release Import",
+    "signOut": "Remove only the saved Admin bearer token and reload; reset transient forms and results. Other same-origin tabs reload on token removal. Saved CSV folder is preserved. This is browser sign-out, not server-side token revocation.",
+    "preservation": "Mount existing tools once, hide inactive panels, preserve entered form state on tab switch. No new API call on tab change."
+  },
+  "test": {
+    "run": 48143906206,
+    "result": "PASS",
+    "marker": "ADMIN_TABS_LOGOUT_BROWSER_PASS"
+  },
+  "releaseBoundary": "Layout and Logout only. Do not expose Transfer Student Batch until its own backend, schema, live verification and acceptance gates pass. Do not mutate student records or deploy Workers for this layout-only release."
+}

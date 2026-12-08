@@ -33,9 +33,8 @@ jobs:
           node tests/admin-lesson-release-import-verification.mjs
           node tests/access-read-model-sync-v2-verification.mjs
           node tests/admin-student-batch-transfer-verification.mjs
-      - name: Local Chromium tabs test
+      - name: Verify combined tabs, transfer form and logout in Chrome
         run: |
-          set -Eeuo pipefail
-          npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
-          node tests/admin-tool-tabs-browser-verification.mjs
+          set -euo pipefail
+          google-chrome --version
+          node tests/admin-tabs-logout-browser.mjs

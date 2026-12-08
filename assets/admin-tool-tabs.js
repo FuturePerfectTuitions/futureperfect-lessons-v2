@@ -1,6 +1,22 @@
 // Layout only. Keep existing tool elements mounted, their event handlers and
 // signed session intact; switching tabs must never initiate an API request.
 (() => {
+  // Browser sign-out: remove only the existing Admin token. Reload to clear
+  // all transient student/credential displays and captured in-memory tokens.
+  // Do not clear the saved CSV directory handle or change any server records.
+  const TOKEN_KEY='fptAdminImportToken';
+  const logout=document.getElementById('adminLogoutBtn');
+  function signOut(){
+    localStorage.removeItem(TOKEN_KEY);
+    window.location.reload();
+  }
+  logout?.addEventListener('click',signOut);
+  window.addEventListener('storage',event=>{
+    if(event.key===TOKEN_KEY&&event.newValue===null)window.location.reload();
+  });
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted&&!localStorage.getItem(TOKEN_KEY))window.location.reload();
+  });
   const home=document.getElementById('adminToolsHome');
   const card=document.getElementById('importCard');
   const grid=home?.querySelector('.admin-tools-grid');
