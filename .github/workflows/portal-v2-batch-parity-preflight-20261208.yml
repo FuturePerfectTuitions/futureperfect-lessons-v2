@@ -1,0 +1,62 @@
+name: Portal V2 scoped batch parity preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portal-v2-batch-parity-preflight-20261208.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read-only scoped production parity audit
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { createHash } from 'node:crypto';
+          import { SCOPE_SALT_KEY, opaqueAccessScopeId, resolveCurrentScope, globalToCatalogue, stableStringify, assertCanonicalAccessProjected } from './worker/src/access-read-model-sync.js';
+          import { loadStudentAccessInput, compileAuthoritativeAccessScope, assertReadModelReconciliationReady } from './worker/src/access-read-model-sync-v2.js';
+          const token=process.env.CLOUDFLARE_API_TOKEN, account=process.env.CLOUDFLARE_ACCOUNT_ID;
+          if(!token||!account) throw Error('CLOUDFLARE_CREDENTIALS_MISSING');
+          const base='https://api.cloudflare.com/client/v4/accounts/'+account;
+          const expected={STUDENTS_KV:'c9723c8806334e4ea54d1b456d31b794',READ_MODELS_KV:'77b35165c8694087bc1b0515c35a7e89',DB:'97250a54-fa91-45ad-a002-3c4566b1fc38'};
+          async function req(path,opts={},raw=false){const r=await fetch(base+path,{...opts,headers:{Authorization:'Bearer '+token,...opts.headers}});if(!r.ok)throw Error('CLOUDFLARE_HTTP_'+r.status);const t=await r.text();if(raw)return t;const b=JSON.parse(t);if(!b.success)throw Error('CLOUDFLARE_API_FAILED');return b;}
+          const settings=(await req('/workers/scripts/fpt-portal-v2-worker/settings')).result;
+          for(const [name,id] of Object.entries(expected)){const b=settings.bindings.find(b=>b.name===name);if((name==='DB'?(b?.database_id||b?.id):b?.namespace_id)!==id)throw Error('PRODUCTION_BINDING_DRIFT_'+name);}
+          const kv=(ns,key)=>req('/storage/kv/namespaces/'+expected[ns]+'/values/'+encodeURIComponent(key),{},true);
+          async function query(sql,params=[]){if(!/^\s*(SELECT|PRAGMA)\b/i.test(sql))throw Error('READ_ONLY');return (await req('/d1/database/'+expected.DB+'/query',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sql,params})})).result[0].results;}
+          const db={prepare(sql){return {bind(...params){return {...this,params}},async all(){return {results:await query(sql,this.params||[])}}}}};
+          const env={DB:db,STUDENTS_KV:{async get(k,o){const t=await kv('STUDENTS_KV',k);return o?.type==='json'?JSON.parse(t):t}},READ_MODELS_KV:{get:k=>kv('READ_MODELS_KV',k)}};
+          await assertReadModelReconciliationReady(env);
+          const selectors=['d3063561ea7340edab0a17b4ce6f2bcf74affee68e953f6351b85cef4b1e27dd','1a417984f748edf060e51ae440eac1614c279c87dc9bad0d6396f0e248b0253e'];
+          const ids=(await query('SELECT portal_user_id_norm AS id FROM student_batch_assignments UNION SELECT portal_user_id_norm AS id FROM lesson_entitlements UNION SELECT portal_user_id_norm AS id FROM online_prelesson_entitlements')).map(r=>r.id);
+          const selected=selectors.map(hash=>ids.filter(id=>createHash('sha256').update(id).digest('hex')===hash));
+          if(selected.some(x=>x.length!==1))throw Error('SCOPED_IDENTITY_LOOKUP_FAILED');
+          const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+          const salt=await kv('READ_MODELS_KV',SCOPE_SALT_KEY);
+          const catalogue=globalToCatalogue((await resolveCurrentScope(env.READ_MODELS_KV,'global')).payload);
+          const active=r=>r.effective_from<=date&&(!r.effective_to||date<r.effective_to)&&(!r.batch_active_from||r.batch_active_from<=date)&&(!r.batch_active_to||date<r.batch_active_to);
+          const access=s=>Object.fromEntries(Object.entries(s.lessonAccess||{}).filter(([,v])=>!v.blocked&&(v.core||v.vr||v.preLessonOnly)).map(([k,v])=>[k,[!!v.core,!!v.vr,!!v.preLessonOnly]]));
+          const compare=(a,b)=>Object.keys(a).filter(k=>stableStringify(a[k])!==stableStringify(b[k]??null)).length;
+          const records=[];
+          for(const [id] of selected){
+            const input=await loadStudentAccessInput(env,id,date);
+            if(String(input.user.portalUserId||id).toLowerCase()!==id)throw Error('IDENTITY_MISMATCH');
+            const scope=await opaqueAccessScopeId(id,salt);
+            const canonical=compileAuthoritativeAccessScope(input,catalogue,scope,date);
+            assertCanonicalAccessProjected(input,canonical);
+            const prepared=(await resolveCurrentScope(env.READ_MODELS_KV,'access:'+scope)).payload.snapshot;
+            const summary=s=>({core:Object.values(access(s)).filter(x=>x[0]).length,vr:Object.values(access(s)).filter(x=>x[1]).length,preLessonOnly:Object.values(access(s)).filter(x=>x[2]).length,fullViews:s.fullViewIds,specialAreas:s.specialAreas,views:s.views.map(x=>({id:x.viewId,current:x.current,preview:x.lockedPreview,open:x.openLessonCount}))});
+            console.log(JSON.stringify({role:records.length?'target':'source',activeAssignments:input.batchAssignments.filter(active).map(r=>({batch:r.batch_key,subject:r.subject,level:r.maths_level})),profileBatches:input.user.batches,profileAccessKeys:Object.keys(input.user).filter(k=>/batch|access|eligible|library|libraries|view|start|block|stream|level/i.test(k)),manualKeys:Object.keys(input.user.manualAccess||{}),vrEligible:input.user.vrEligible,fullLibraries:input.user.fullLibraries,earned:input.entitlements.length,preLessonRows:input.onlinePreLessonEntitlements.length,canonical:summary(canonical.snapshot),prepared:summary(prepared),canonicalPreparedDifferences:compare(access(canonical.snapshot),access(prepared))+compare(access(prepared),access(canonical.snapshot))}));
+            records.push({input,canonical:canonical.snapshot,prepared});
+          }
+          console.log(JSON.stringify({marker:'SCOPED_PRODUCTION_PREFLIGHT_PASS',sourceNotMatchedByTarget:compare(access(records[0].canonical),access(records[1].canonical)),targetNotMatchedBySource:compare(access(records[1].canonical),access(records[0].canonical)),writeCount:0}));
+          NODE
