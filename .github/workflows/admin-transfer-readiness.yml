@@ -39,7 +39,9 @@ jobs:
               parts=list(data.iter_parts())
               assert len(parts)==1
               mod=parts[0]
-              assert mod.get_filename()=='index-step11-year6-catalogue-boundary.js'
+              name=mod.get_filename() or mod.get_param('name',header='content-disposition') or mod.get_param('name')
+              print('LIVE_MODULE_NAME='+str(name))
+              assert name=='index-step11-year6-catalogue-boundary.js', 'LIVE_ENTRYPOINT_CHANGED'
               raw=mod.get_payload(decode=True)
               assert raw
               for marker in [b'/api/v1/quiz-bridge/redeem',b'/api/v1/admin/lesson-releases/confirm',b'replace-resource-consistency-v1',b'trial-runtime-access-v2',b'maths-equivalent-navigation-final-v8-owner-fast-home',b'ADMIN_IMPORT_READ_MODEL_SYNC_FAILED']:
