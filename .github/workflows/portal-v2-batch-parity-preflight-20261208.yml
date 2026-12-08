@@ -59,4 +59,11 @@ jobs:
             records.push({input,canonical:canonical.snapshot,prepared});
           }
           console.log(JSON.stringify({marker:'SCOPED_PRODUCTION_PREFLIGHT_PASS',sourceNotMatchedByTarget:compare(access(records[0].canonical),access(records[1].canonical)),targetNotMatchedBySource:compare(access(records[1].canonical),access(records[0].canonical)),writeCount:0}));
+          const s=access(records[0].canonical), t=access(records[1].canonical);
+          const target=records[1].input;
+          const missingCore=Object.keys(s).filter(k=>s[k][0]&&!t[k]?.[0]);
+          const missingVr=Object.keys(s).filter(k=>s[k][1]&&!t[k]?.[1]);
+          const excessCore=Object.keys(t).filter(k=>t[k][0]&&!s[k]?.[0]);
+          const excessVr=Object.keys(t).filter(k=>t[k][1]&&!s[k]?.[1]);
+          console.log(JSON.stringify({marker:'SCOPED_DELTA',missingCore:missingCore.length,missingVr:missingVr.length,excessCore:excessCore.length,excessVr:excessVr.length,excessCoreEarned:target.entitlements.filter(r=>excessCore.includes(r.lesson_id)&&Number(r.core_access)===1).length,excessVrEarned:target.entitlements.filter(r=>excessVr.includes(r.lesson_id)&&Number(r.vr_access)===1).length,excessCoreManual:(target.user.manualAccess?.coreLessons||[]).filter(k=>excessCore.includes(k)).length,excessVrManual:(target.user.manualAccess?.vrLessons||[]).filter(k=>excessVr.includes(k)).length,blockedSourceAccessible:(target.user.blockedLessons||[]).filter(k=>s[k]).length,activeAssignmentDates:target.batchAssignments.filter(active).map(x=>[x.effective_from,x.effective_to]),sourceAssignmentDates:records[0].input.batchAssignments.filter(active).map(x=>[x.effective_from,x.effective_to]),writeCount:0}));
           NODE
