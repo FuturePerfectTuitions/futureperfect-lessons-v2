@@ -1,0 +1,30 @@
+name: Admin tabs and logout verification
+on:
+  push:
+    branches: [feat/admin-tabs-logout]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/admin-tool-tabs.js'
+      - 'admin-import.html'
+      - 'tests/admin-tabs-logout-browser.mjs'
+      - '.github/workflows/admin-tabs-logout-ci.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify actual Admin navigation and browser logout
+        run: |
+          set -euo pipefail
+          node --check assets/admin-tool-tabs.js
+          node tests/admin-tools-ui-verification.mjs
+          node tests/admin-student-manager-verification.mjs
+          google-chrome --version
+          node tests/admin-tabs-logout-browser.mjs
