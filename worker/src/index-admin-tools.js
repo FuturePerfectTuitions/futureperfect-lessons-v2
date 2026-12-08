@@ -6,6 +6,7 @@ import {
 import { handleAdminResourceRequest } from './admin-resource-replace-consistency.js';
 import { handleAdminBatchManagerV2 } from './admin-batch-manager-v2.js';
 import { handleAdminPortalLoginLookup } from './admin-portal-login-lookup.js';
+import { handleAdminStudentBatchTransfer } from './admin-student-batch-transfer.js';
 
 // Admin-specific routes are composed here so fixes deploy with the shared Worker.
 // The delegated student chain is wrapped last by the Maths equivalent-navigation
@@ -16,6 +17,8 @@ export default {
     if (url.pathname.startsWith('/api/v1/admin/resources/')) {
       return handleAdminResourceRequest(request, env, ctx);
     }
+    const transferResponse = await handleAdminStudentBatchTransfer(request, env);
+    if (transferResponse) return transferResponse;
     const lookupResponse = await handleAdminPortalLoginLookup(request, env);
     if (lookupResponse) return lookupResponse;
     const batchResponse = await handleAdminBatchManagerV2(request, env);
