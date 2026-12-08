@@ -193,6 +193,8 @@ export function planBatchTransfer({targetId,referenceId,target,reference,catalog
     beforeProfile,afterProfile,
     beforeAssignments:assignmentState(target),afterAssignments:assignmentState(projected),
     beforeEntitlements:entitlementState(target),afterEntitlements:entitlementState(projected),
+    referenceAssignments:assignmentState(reference),referenceEntitlements:entitlementState(reference),
+    referenceProfile:profileAccess(reference.user),
     end,add:add.map(r=>r.batch_key),flagChanges,desired,
     summary:{before:counts(before),after:counts(after),...delta,
       endedAssignments:end.length,newAssignments:add.length,earnedFlagsChanged:flagChanges.length,
