@@ -7,10 +7,10 @@ import { createVrMasteryRuntime } from '../rebuild/student/src/lib/vr-mastery-ru
 import { pointerKey,versionKey,sha256Hex,stableStringify } from '../rebuild/student/src/lib/read-model-resolver.mjs';
 const now=Date.parse('2026-12-15T12:00:00Z');let time=now;
 const cfg={AUTH_SIGNING_SECRET:'synthetic-auth-secret-long-enough-abcdefghijklmnopqrstuvwxyz',ACCESS_SCOPE_SECRET:'synthetic-scope-secret-long-enough-abcdefghijklmnopqrstuvwxyz',VR_BRIDGE_SECRET:'synthetic-vr-bridge-secret',VR_SPARK_SECRET:'synthetic-vr-spark-secret',VR_STUDENT_RELEASE:'true',ALLOWED_ORIGINS:'https://lessons.futureperfect.education'};
-const user='vrsynthetic',origin='https://lessons.futureperfect.education',scopeId=await opaqueAccessScopeId(user,cfg.ACCESS_SCOPE_SECRET);
+const user='vraccept-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',origin='https://lessons.futureperfect.education',scopeId=await opaqueAccessScopeId(user,cfg.ACCESS_SCOPE_SECRET);
 const mem=new DatabaseSync(':memory:');mem.exec('CREATE TABLE student_batch_assignments(assignment_id INTEGER,portal_user_id_norm TEXT,batch_key TEXT,effective_from TEXT,effective_to TEXT);CREATE TABLE batch_definitions(batch_key TEXT,subject TEXT,school_year INTEGER,stream TEXT,active_from TEXT,active_to TEXT);');
 mem.exec(readFileSync('rebuild/student/migrations/0001_vr_mastery.sql','utf8'));
-mem.exec("INSERT INTO batch_definitions VALUES('test','english',5,'11plus','2026-09-01',NULL); INSERT INTO student_batch_assignments VALUES(1,'vrsynthetic','test','2026-09-01',NULL);");
+mem.exec("INSERT INTO batch_definitions VALUES('test','english',5,'11plus','2026-09-01',NULL); INSERT INTO student_batch_assignments VALUES(1,'vraccept-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','test','2026-09-01',NULL);");
 let dbFail=false,writeFail=false;
 const db={prepare(sql){let args=[];return {bind(...p){args=p;return this;},async first(){if(dbFail)throw Error('db');return mem.prepare(sql).get(...args)||null;},async run(){if(dbFail||writeFail&&sql.includes('INSERT INTO vr_portal_logout_revocations'))throw Error('db');return {meta:{changes:Number(mem.prepare(sql).run(...args).changes)}};}}}};
 class KV{map=new Map();async get(k,o){const v=this.map.get(k);return o?.type==='json'&&typeof v==='string'?JSON.parse(v):v??null;}put(k,v){this.map.set(k,v);}}
@@ -30,7 +30,8 @@ const runtime=createVrMasteryRuntime({async fetch(req){delegates++;return new Re
 async function call(path,method='GET',{session=cookie,auth,body,originValue=origin}={}){const headers={origin:originValue};if(session)headers.cookie=session;if(auth)headers.authorization='Bearer '+auth;if(body)headers['content-type']='application/json';return runtime.fetch(new Request(origin+path,{method,headers,...(body?{body:JSON.stringify(body)}:{})}),env);}
 const eligibility='/api/v2/student/vr/eligibility',launch='/api/v2/student/vr/launch',redeem='/api/v2/vr-bridge/redeem',validate='/api/v2/vr-bridge/validate',spark='/api/v2/vr-bridge/spark-eligibility';
 async function okEligible(expected,session=cookie){const r=await call(eligibility,'GET',{session});assert.equal((await r.json()).eligible,expected);}
-env.VR_STUDENT_RELEASE='false';assert.equal((await call(eligibility)).status,503);assert.equal((await call('/api/v2/student/quiz/eligibility')).status,200);assert.equal((await call('/api/v2/auth/logout','POST')).status,200);assert.equal(delegates,2);env.VR_STUDENT_RELEASE='true';
+env.VR_STUDENT_RELEASE='false';assert.equal((await call(eligibility)).status,503);assert.equal((await call('/api/v2/student/quiz/eligibility')).status,200);assert.equal((await call('/api/v2/auth/logout','POST')).status,200);assert.equal(delegates,2);env.VR_ACCEPTANCE_USER='vraccept-'+'b'.repeat(32);await okEligible(false);assert.equal((await call(launch,'POST')).status,403);
+env.VR_ACCEPTANCE_USER=user;await okEligible(true);await okEligible(false,'');delete env.VR_ACCEPTANCE_USER;env.VR_STUDENT_RELEASE='true';
 await okEligible(false,'');await okEligible(true);
 for(const p of [{...profile,accountStatus:'withdrawn'},{...profile,trialViews:['english-year5-11plus']},{...profile,role:'admin'},{...profile,expiresOn:'2026-12-14'}]){students.put('user:'+user,p);await okEligible(false);}
 students.put('user:'+user,profile);
