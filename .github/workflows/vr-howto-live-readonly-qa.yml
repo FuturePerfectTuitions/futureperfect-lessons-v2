@@ -84,7 +84,7 @@ jobs:
               def count_one(key):
                 try:
                   p=json.loads(get(key));assert p['kind']=='prepared-read-model-pointer'
-                  if not p.get('current'):return ('missing',False,False,False)
+                  if not p.get('current'):return ('missing',False,False,False,'')
                   c=p['current'];scope=p['scope'];enc_scope=quote(scope,safe="~!*'()").replace('%','_')
                   raw=get('rm:v1:scope:'+enc_scope+':version:'+quote(c['version'],safe="~!*'()").replace('%','_'))
                   e=json.loads(raw);payload=e['payload']
@@ -96,15 +96,16 @@ jobs:
                   snapshot=payload['snapshot'];a=snapshot['account']
                   status=str(a.get('status') or 'active').lower();expires=str(a.get('expiresOn') or '')
                   if status!='active' or (expires and expires[:10]<day) or a.get('trial') or a.get('superuser') or a.get('isAdmin') or 'admin' in str(a.get('role','')).lower() or 'trial' in str(a.get('role','')).lower():
-                    return ('excluded',False,False,False)
+                    return ('excluded',False,False,False,'')
                   views=snapshot.get('views',[]);eligible_y5=any(x.get('viewId')=='english-year5-11plus' and x.get('subject')=='english' and x.get('group')=='current' and x.get('current') is True and x.get('lockedPreview') is not True and x.get('catalogueAvailable') is True for x in views)
                   eligible_any=any(x.get('viewId') in ('english-year4-11plus','english-year5-11plus') and x.get('lockedPreview') is not True for x in views)
                   manual='VR_HOWTO' in [str(x).strip().upper() for x in payload.get('manualSpecialAreas',[])]
-                  return ('ok',eligible_y5,eligible_y5 and manual,eligible_any and manual)
-                except Exception:return ('invalid',False,False,False)
-              c=collections.Counter()
+                  return ('ok',eligible_y5,eligible_y5 and manual,eligible_any and manual,str(a.get('portalUserIdNorm') or a.get('portalUserId') or snapshot.get('portalUserIdNorm') or payload.get('portalUserIdNorm') or '').strip().lower())
+                except Exception:return ('invalid',False,False,False,'')
+              c=collections.Counter();prepared_ids={}
               with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-                for status,y5,manual_y5,manual_any in pool.map(count_one,keys):
+                for status,y5,manual_y5,manual_any,uid in pool.map(count_one,keys):
+                  if uid and y5:prepared_ids[uid]=manual_y5
                   c[status]+=1;c['prepared_y5_eligible']+=y5;c['prepared_y5_manual_howto']+=manual_y5;c['prepared_y4_or_y5_manual_howto']+=manual_any
               print('AGGREGATE_PREPARED_ENTITLEMENTS',dict(c),'scope_count',len(keys))
               # SELECT-only assignment intersection. Student IDs exist only in process memory;
@@ -132,6 +133,7 @@ jobs:
                 if 'VR_HOWTO' in [str(x).strip() for x in (u.get('manualAccess') or {}).get('specialBuckets',[])]:source_manual.add(user)
               sc['d1_active_assignment_users']=len(users);sc['source_eligible']=len(source_eligible);sc['canonical_manual_howto']=len(source_manual)
               print('AGGREGATE_D1_SOURCE_ENTITLEMENTS',dict(sc))
+              print('AGGREGATE_PREPARED_INTERSECTION',{'y5_prepared_id_link_count':len(prepared_ids),'active_assigned_prepared_count':sum(u in prepared_ids for u in source_eligible),'active_assigned_prepared_and_manual':sum(prepared_ids.get(u) is True and u in source_manual for u in source_eligible)})
 
             if worker=='fpt-portal-v2-rebuild-browser-prod':continue
             status,headers,package=read('/workers/scripts/'+worker)
