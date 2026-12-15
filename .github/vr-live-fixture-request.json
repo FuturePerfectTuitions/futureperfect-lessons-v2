@@ -5,5 +5,7 @@
   "fixture": "vraccept-458d2aaeb44aa26cca299c550a172f2e",
   "portalGateRun": 49561496586,
   "vrGateRun": 49561767512,
-  "bankReadback": 49561119818
+  "bankReadback": 49561119818,
+  "retry": "Previous fixture cleaned up; STUDENT_NOT_FOUND immediately after KV write, now await readback",
+  "priorRun": 49561935536
 }
