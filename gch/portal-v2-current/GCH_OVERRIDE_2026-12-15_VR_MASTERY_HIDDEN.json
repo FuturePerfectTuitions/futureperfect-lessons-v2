@@ -17,7 +17,13 @@
       "VR_BRIDGE_SECRET",
       "VR_SPARK_SECRET"
     ],
-    "newFlag": "VR_STUDENT_RELEASE=false"
+    "newFlag": "VR_STUDENT_RELEASE=false",
+    "syntheticOnly": {
+      "deploymentWorkflow": 49561496586,
+      "deployedVersion": "cfb6c692-9f10-4183-b30f-a3283a537240",
+      "moduleSha256": "aa5b276eca783c5d29bc13383f3fcea1a6e287af04be9ba0fc4f6180203fad5e",
+      "globalStudentRelease": false
+    }
   },
   "productionTopology": {
     "publicHost": "lessons.futureperfect.education",
@@ -40,7 +46,7 @@
     "sessionRevocation": true,
     "distinctSparkSecret": true,
     "noRealStudentDataMutation": true,
-    "fixtureAuthorisation": "PENDING"
+    "fixtureAuthorisation": "OWNER_APPROVED_SINGLE_SYNTHETIC_TEMPORARY_IDENTITY"
   },
   "verification": {
     "syntheticMathsL2L3Trial": "PASS",
@@ -77,6 +83,17 @@
       "retryResult": "PASS_FOUR_REPORTS_ZERO_EMAIL",
       "fixCommit": "4fe01565073b6ebd97600fbf8465acc2bfb29b69",
       "regression": "21/21"
+    },
+    "launchPolicy": {
+      "reserveRatio": 0,
+      "unrestrictedQuestions": 12385,
+      "cooldownDays": 30,
+      "tutorDestination": "sej@futureperfect.education",
+      "bindingReadbackRun": 49560935721,
+      "bankReadbackRun": 49561119818,
+      "fixtureGateRuntime": 49561767512,
+      "liveTutorDelivery": "NOT_YET_VERIFIED",
+      "fixtureVerification": "RETRY_PENDING"
     }
   },
   "permanentRule": "No launch, no rollback to older source; preserve new disabled VR bridge and existing Maths/Trial/data safeguards. Complete end-to-end synthetic acceptance, tutor delivery and reserve policy before enabling student release."
