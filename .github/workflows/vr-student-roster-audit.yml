@@ -1,0 +1,20 @@
+name: VR live canonical prepared roster audit (read-only)
+on:
+  push:
+    branches: [feature/vr-mastery-student-bridge-20261215]
+    paths: ['.github/workflows/vr-student-roster-audit.yml','tests/vr-mastery-student-roster-readonly.mjs']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/vr-mastery-student-roster-readonly.mjs
