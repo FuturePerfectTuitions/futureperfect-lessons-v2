@@ -58,9 +58,12 @@ try{
  const stamp=new Date().toISOString();
  await query(portalDb,'INSERT INTO student_batch_assignments(portal_user_id_norm,batch_key,effective_from,effective_to,created_at,updated_at) VALUES(?,?,?,?,?,?)',[fixture,'Y511FE',day,tomorrow,stamp,stamp]);
  await kvPut(students,profileKey,JSON.stringify({portalUserId:fixture,status:'active',accountStatus:'active',expires:day,expiresOn:day,p:pass,firstName:'SYNTHETIC VR LAUNCH TEST',fullName:'SYNTHETIC VR LAUNCH TEST',manualAccess:{specialBuckets:['VR_HOWTO']}}));
+ let writtenProfile=null;
+ for(let i=0;i<15;i++){const raw=await kvGet(students,profileKey);if(raw){try{const rec=JSON.parse(raw);if(rec.portalUserId===fixture&&rec.p===pass){writtenProfile=rec;break}}catch{}}await sleep(5000);}
+ ck(writtenProfile,'PROFILE_KV_PROPAGATION_TIMEOUT');
  const result=await refreshStudentAccessReadModel({STUDENTS_KV:userStore,READ_MODELS_KV:modelStore,DB:db},fixture,{asOfDate:day});
  ck(result.ok&&'access:'+result.scopeId===scope,'COMPILER_FIXTURE_SCOPE');version=result.version;
- const rm=await resolveCurrentScope(modelStore,scope);ck(!rm.usedFallback&&rm.payload.snapshot.views.some(x=>x.viewId==='english-year5-11plus'&&x.current===true&&x.group==='current'&&x.catalogueAvailable===true),'CANONICAL_FIXTURE_VIEW');
+ let rm=null;for(let i=0;i<15;i++){try{rm=await resolveCurrentScope(modelStore,scope);break}catch{await sleep(5000)}}ck(rm,'MODEL_KV_PROPAGATION_TIMEOUT');ck(!rm.usedFallback&&rm.payload.snapshot.views.some(x=>x.viewId==='english-year5-11plus'&&x.current===true&&x.group==='current'&&x.catalogueAvailable===true),'CANONICAL_FIXTURE_VIEW');
  phase='signed-portal-login';
  let login;
  for(let i=0;i<8;i++){login=await web(PORTAL,'/api/v2/auth/login','POST','',{username:fixture,password:pass});if(login.status===200)break;await sleep(7000);}
