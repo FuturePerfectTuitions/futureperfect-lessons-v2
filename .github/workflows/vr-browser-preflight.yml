@@ -72,6 +72,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          npm pkg set overrides.rollup=4.52.4
           npm install --no-audit --no-fund
           npm run build
           grep -q "$GUARD_ASSET?$GUARD_QUERY" dist/index.html
