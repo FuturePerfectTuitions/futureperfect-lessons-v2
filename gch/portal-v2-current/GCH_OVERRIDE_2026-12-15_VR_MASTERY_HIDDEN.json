@@ -23,7 +23,14 @@
     "publicHost": "lessons.futureperfect.education",
     "browserWorker": "fpt-portal-v2-rebuild-browser-prod",
     "serviceBinding": "STAGING_API",
-    "browserDeployment": "not yet changed by this release",
+    "browserDeployment": {
+      "status": "PASS_HIDDEN",
+      "workflow": 49550900175,
+      "frontendCommit": "5ca760fbe233ba759756a7413be22f852a6c48b7",
+      "coreBundle": "portal-DzSYmH1E.js",
+      "coreSha256": "b6116d9921996982bd34d456ccc09de0e35a8aa4c03d12e95340e8423d7440b5",
+      "existingMathsRevisitPreserved": true
+    },
     "sharedLegacyWorker": "unchanged"
   },
   "security": {
@@ -44,7 +51,21 @@
     "bankCommit": "2bf7b6d0627fbead9d1bd54318269a65b5a037cf",
     "metadataCommit": "d14b3c76921fce850e6aaedd012446ddce3dc41c",
     "bankReadbackRun": 49548088055,
-    "liveLaunch": "NOT COMPLETE"
+    "liveLaunch": "NOT COMPLETE",
+    "publicRouteRecheck": {
+      "run": 49550577524,
+      "result": "PASS"
+    },
+    "learnerToolsHiddenDeploy": {
+      "run": 49550432909,
+      "result": "PASS",
+      "studentRelease": false
+    },
+    "sparkPreview": {
+      "run": 49550870132,
+      "result": "PENDING",
+      "vrWeeklyEnabled": false
+    }
   },
   "permanentRule": "No launch, no rollback to older source; preserve new disabled VR bridge and existing Maths/Trial/data safeguards. Complete end-to-end synthetic acceptance, tutor delivery and reserve policy before enabling student release."
 }
