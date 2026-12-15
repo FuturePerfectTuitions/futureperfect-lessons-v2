@@ -28,7 +28,7 @@ const profileKey='user:'+fixture;
 let scope=null,version=null,owned=false,cleanupOK=false,tutorSent=false,flowOK=false;
 const written=new Set();
 const userStore={async get(k,o){ck(k===profileKey,'FIXTURE_PROFILE_ONLY');const x=await kvGet(students,k);return o?.type==='json'&&x!==null?JSON.parse(x):x;}};
-const modelStore={async get(k,o){const x=await kvGet(models,k);return o?.type==='json'&&x!==null?JSON.parse(x):x;},async put(k,v){ck(scope&&(k===pointerKey(scope)||k.startsWith(pointerKey(scope).replace(/:current$/,':version:'))),'FIXTURE_SCOPE_ONLY');written.add(k);await kvPut(models,k,v);}};
+const modelStore={async get(k,o){const x=await kvGet(models,k);return o?.type==='json'&&x!==null?JSON.parse(x):x;},async put(k,v){ck(scope&&(k===pointerKey(scope)||k.startsWith(pointerKey(scope).replace(/:current$/,':version:'))),'FIXTURE_SCOPE_ONLY');written.add(k);await kvPut(models,k,v);for(let i=0;i<20;i++){if(await kvGet(models,k)===v)return;await sleep(5000)}throw Error('MODEL_WRITE_PROPAGATION_TIMEOUT');}};
 const db={prepare(sql){ck(/^\s*SELECT\b/i.test(sql),'COMPILER_READONLY');let p=[];return{bind(...x){p=x;return this;},async all(){return{results:await query(portalDb,sql,p)}}};}};
 const ua='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36';
 async function web(host,path,method='GET',cookie='',body){
@@ -48,7 +48,7 @@ try{
  // Refuse to touch a pre-existing account, scope, grants or test records.
  const salt=await kvGet(models,'meta:scope-salt');ck(/^[0-9a-f]{64}$/i.test(salt||''),'SCOPE_SALT');
  scope='access:'+await opaqueAccessScopeId(fixture,salt);
- ck(await kvGet(students,profileKey)===null&&await kvGet(models,pointerKey(scope))===null,'PROFILE_OR_SCOPE_ALREADY_EXISTS');
+ let absent=false;for(let i=0;i<20;i++){if(await kvGet(students,profileKey)===null&&await kvGet(models,pointerKey(scope))===null){absent=true;break}await sleep(5000)}ck(absent,'PROFILE_OR_SCOPE_ALREADY_EXISTS');
  ck((await query(portalDb,'SELECT count(*) n FROM student_batch_assignments WHERE portal_user_id_norm=?',[fixture]))[0].n===0,'ASSIGNMENT_EXISTS');
  ck((await query(portalDb,'SELECT count(*) n FROM vr_launch_grants WHERE user_id=?',[fixture]))[0].n===0,'GRANT_EXISTS');
  for(const t of ['paper','auth','exposure','vocabulary','tutor_request'])ck((await query(vrDb,'SELECT count(*) n FROM '+t+' WHERE user_id=?',[fixture]))[0].n===0,'VR_FIXTURE_EXISTS');
@@ -97,7 +97,7 @@ try{
  ck((await web(PORTAL,'/api/v2/auth/logout','POST',pc,{})).status===200,'PORTAL_LOGOUT');
  ck((await web(VR,'/api/home','GET',vc)).status===401,'VR_LOGOUT_REVOCATION');
  flowOK=true;
-}catch(e){console.log('FIXTURE_FAILURE_PHASE',phase,'CODE',/^[A-Z0-9_]+$/.test(e.message)?e.message:'UNCLASSIFIED_FAILURE');}
+}catch(e){console.log('FIXTURE_FAILURE_PHASE',phase,'CODE',/^[A-Z0-9_]+$/.test(e.message)?e.message:e.message.includes('Candidate read-model version')?'CANDIDATE_READBACK':e.message.includes('Current-version pointer')?'POINTER_READBACK':'UNCLASSIFIED_FAILURE');}
 finally{
  if(owned){
    try{
@@ -111,7 +111,7 @@ finally{
      await query(vrDb,'DELETE FROM tutor_request WHERE user_id=?',[fixture]);
      await query(vrDb,'DELETE FROM item WHERE paper_id IN (SELECT id FROM paper WHERE user_id=?)',[fixture]);
      for(const t of ['paper','auth','exposure','vocabulary'])await query(vrDb,'DELETE FROM '+t+' WHERE user_id=?',[fixture]);
-     ck(await kvGet(students,profileKey)===null&&await kvGet(models,pointerKey(scope))===null,'CLEANUP_KV');
+     let cleared=false;for(let i=0;i<20;i++){const missing=await Promise.all([kvGet(students,profileKey),kvGet(models,pointerKey(scope)),...Array.from(written,k=>kvGet(models,k))]);if(missing.every(x=>x===null)){cleared=true;break}await sleep(5000)}ck(cleared,'CLEANUP_KV');
      for(const t of ['paper','auth','exposure','vocabulary','tutor_request'])ck((await query(vrDb,'SELECT count(*) n FROM '+t+' WHERE user_id=?',[fixture]))[0].n===0,'CLEANUP_VR');
      ck((await query(portalDb,'SELECT count(*) n FROM student_batch_assignments WHERE portal_user_id_norm=?',[fixture]))[0].n===0,'CLEANUP_ASSIGNMENT');
      ck((await query(portalDb,'SELECT count(*) n FROM vr_launch_grants WHERE user_id=?',[fixture]))[0].n===0,'CLEANUP_GRANT');
