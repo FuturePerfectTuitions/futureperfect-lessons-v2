@@ -46,7 +46,7 @@
     "syntheticMathsL2L3Trial": "PASS",
     "schemaReadback": "PASS",
     "publicBaselineMaths": "PASS_FIRST_SIX_PROBES",
-    "publicWorkflowFinalStatus": "FAILED_AT_VR_PROBE; recheck required",
+    "publicWorkflowFinalStatus": "Initial final VR probe failed; separate exact public route recheck passed",
     "browserObservation": "VR eligibility returned {ok:false,eligible:false,error:VR_DISABLED}",
     "bankCommit": "2bf7b6d0627fbead9d1bd54318269a65b5a037cf",
     "metadataCommit": "d14b3c76921fce850e6aaedd012446ddce3dc41c",
@@ -59,12 +59,22 @@
     "learnerToolsHiddenDeploy": {
       "run": 49550432909,
       "result": "PASS",
-      "studentRelease": false
+      "studentRelease": false,
+      "redirectCompatibilityFix": {
+        "source": "aa70429946aafe7325cce928d094582765067b83",
+        "ci": 49552627770,
+        "status": "PENDING"
+      }
     },
     "sparkPreview": {
       "run": 49550870132,
-      "result": "PENDING",
-      "vrWeeklyEnabled": false
+      "result": "FAILED_AT_ROSTER_SERVICE_FETCH_REDIRECT",
+      "diagnosticRun": 49552413519,
+      "zeroMailVerified": true,
+      "vrWeeklyEnabled": false,
+      "retryRun": 49552681991,
+      "retryResult": "PENDING",
+      "fixCommit": "4fe01565073b6ebd97600fbf8465acc2bfb29b69"
     }
   },
   "permanentRule": "No launch, no rollback to older source; preserve new disabled VR bridge and existing Maths/Trial/data safeguards. Complete end-to-end synthetic acceptance, tutor delivery and reserve policy before enabling student release."
