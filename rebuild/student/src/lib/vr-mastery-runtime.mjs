@@ -74,10 +74,10 @@ export function createVrMasteryRuntime(next,clock=Date.now){
   // For a currently VR-linked or VR-eligible signed session, persist revocation
   // before clearing the Portal cookie. The hash includes only the exact session,
   // so other devices remain untouched. Non-VR requests otherwise pass through.
-  if(path==='/api/v2/auth/logout'&&req.method==='POST'&&env.VR_STUDENT_RELEASE==='true'&&new Set(['https://futureperfecttuitions.github.io',...String(env.ALLOWED_ORIGINS||'').split(',').map(v=>v.trim())]).has(req.headers.get('origin'))){
+  if(path==='/api/v2/auth/logout'&&req.method==='POST'&&(env.VR_STUDENT_RELEASE==='true'||/^vraccept-[a-f0-9]{32}$/.test(env.VR_ACCEPTANCE_USER||''))&&new Set(['https://futureperfecttuitions.github.io',...String(env.ALLOWED_ORIGINS||'').split(',').map(v=>v.trim())]).has(req.headers.get('origin'))){
    let s;
    try{s=await a.verifyPortalSession(req,env);}catch{return json({ok:false,error:'VR_LOGOUT_RETRY'},503);}
-   if(s){
+   if(s&&(env.VR_STUDENT_RELEASE==='true'||s.user===env.VR_ACCEPTANCE_USER)){
     try{
      const linked=await env.DB.prepare('SELECT code_hash FROM vr_launch_grants WHERE portal_session_hash=? AND session_expiry>? AND revoked_at IS NULL LIMIT 1').bind(s.sessionHash,clock()).first();
      const eligible=linked||(await a.loadCurrentProfile(env,s.user)&&await activeYear5English11plus(env.DB,s.user,dayAt(clock())));
