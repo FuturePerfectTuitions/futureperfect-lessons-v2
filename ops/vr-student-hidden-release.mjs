@@ -59,9 +59,14 @@ async function topology(){
  assert(!map.VR_STUDENT_RELEASE||map.VR_STUDENT_RELEASE.text==='false','VR_ALREADY_ENABLED');
  assert(map.DB.id===DB&&map.STUDENTS_KV.namespace_id==='c9723c8806334e4ea54d1b456d31b794'&&map.READ_MODELS_KV.namespace_id==='77b35165c8694087bc1b0515c35a7e89'&&map.MATERIALS_R2.bucket_name==='fpt-materials-dev','AUTHORITATIVE_STORAGE_DRIFT');
  assert(subdomain.enabled===true,'WORKERS_DEV_DRIFT');
- // Existing exact deployment used compatibility date and no flags; fail closed on unexpected runtime settings.
+ // Read-only live settings audit run 49550105910: compatibility flags [], placement {},
+ // observability null, usage_model standard, limits null, no tails/logpush.
+ // An empty API placement object means no placement configuration; preserve it by
+ // omitting the Wrangler placement block. Any configured placement is drift.
  assert((settings.compatibility_flags||[]).length===0,'UNSUPPORTED_COMPATIBILITY_FLAGS');
- assert(!settings.placement||settings.placement.mode==='off','UNSUPPORTED_PLACEMENT');
+ assert(settings.placement&&same(settings.placement,{}),'UNSUPPORTED_PLACEMENT');
+ assert(settings.usage_model==='standard','UNSUPPORTED_USAGE_MODEL');
+ assert(settings.observability==null,'UNSUPPORTED_OBSERVABILITY_DRIFT');
  assert(!settings.tail_consumers||settings.tail_consumers.length===0,'TAIL_CONSUMERS_PRESENT');
  assert(!settings.logpush,'LOGPUSH_PRESENT');
  assert(!settings.limits||Object.keys(settings.limits).length===0,'CUSTOM_LIMITS_PRESENT');
