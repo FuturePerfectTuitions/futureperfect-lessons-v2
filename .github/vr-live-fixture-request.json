@@ -6,6 +6,6 @@
   "portalGateRun": 49561496586,
   "vrGateRun": 49561767512,
   "bankReadback": 49561119818,
-  "retry": "Previous fixture cleaned up; STUDENT_NOT_FOUND immediately after KV write, now await readback",
-  "priorRun": 49561935536
+  "retry": "Readback must wait for exact model candidate and pointer; validate previous fixture cleanup before mutation",
+  "priorRun": 49562100414
 }
