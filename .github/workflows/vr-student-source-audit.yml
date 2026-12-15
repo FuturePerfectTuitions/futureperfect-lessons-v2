@@ -1,0 +1,67 @@
+name: VR Student production source read-only audit
+on:
+  push:
+    branches: [audit/vr-student-production-source-20261215]
+    paths: ['.github/workflows/vr-student-source-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read-only exact deployed module and binding fingerprints
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=https://api.cloudflare.com/client/v4
+          API="$BASE/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          for worker in fpt-portal-v2-rebuild-student-prod fpt-portal-v2-rebuild-browser-prod fpt-portal-v2-worker; do
+            curl -fsS "$API/workers/scripts/$worker/deployments" -H "$AUTH" -o /tmp/$worker.deploy.json
+            jq -c --arg w "$worker" '{worker:$w,latest:(.result.deployments[0] // .result[0])}' /tmp/$worker.deploy.json
+            curl -fsS "$API/workers/scripts/$worker/settings" -H "$AUTH" -o /tmp/$worker.settings.json
+            jq -c --arg w "$worker" '{worker:$w,compatibility_date:.result.compatibility_date,bindings:[.result.bindings[]|{name,type,namespace_id,database_id,id,bucket_name,service,environment}]}' /tmp/$worker.settings.json
+          done
+          curl -fsS -D /tmp/live.headers "$API/workers/scripts/fpt-portal-v2-rebuild-student-prod" -H "$AUTH" -o /tmp/live.package
+          python3 - <<'PY'
+          from email.parser import BytesParser
+          from email.policy import default
+          import hashlib, pathlib,re
+          h=pathlib.Path('/tmp/live.headers').read_text('latin-1')
+          mime=re.search(r'(?im)^content-type:\s*([^\r\n]+)',h).group(1).strip()
+          msg=BytesParser(policy=default).parsebytes(('Content-Type: '+mime+'\r\nMIME-Version: 1.0\r\n\r\n').encode('latin-1')+pathlib.Path('/tmp/live.package').read_bytes())
+          for p in msg.iter_parts():
+              name=p.get_filename() or p.get_param('name',header='content-disposition') or p.get_param('name')
+              data=p.get_payload(decode=True) or b''
+              print('MODULE',name,len(data),hashlib.sha256(data).hexdigest())
+              if name and name.endswith('.js'):
+                  pathlib.Path('/tmp/live.js').write_bytes(data)
+          PY
+          test -s /tmp/live.js
+          npx --yes wrangler@4.136.1 deploy --dry-run --outdir /tmp/student-dry --config rebuild/student/wrangler.toml >/tmp/dry.log
+          find /tmp/student-dry -name '*.js' -exec sha256sum {} \;
+          python3 - <<'PY'
+          import pathlib, difflib
+          live=pathlib.Path('/tmp/live.js').read_text(); files=list(pathlib.Path('/tmp/student-dry').glob('*.js')); assert len(files)==1
+          dry=files[0].read_text(); print('EXACT_SOURCE_MATCH',live==dry)
+          ud=list(difflib.unified_diff(dry.splitlines(),live.splitlines(),n=1))
+          print('DIFF_LINE_COUNT',len(ud))
+          # Code structure only, never dump source or personal data.
+          for line in ud:
+              if line.startswith('@@') or line.startswith(' // rebuild/') or line.startswith('+// rebuild/') or line.startswith('-// rebuild/'):
+                  print(line[:200])
+          PY
+          zone=$(curl -fsS "$BASE/zones?name=futureperfect.education" -H "$AUTH" | jq -er '.result[0].id')
+          curl -fsS "$BASE/zones/$zone/workers/routes" -H "$AUTH" | jq -c '.result[]|select(.pattern=="lessons.futureperfect.education/*")|{pattern,script}'
+          for path in student/home student/quiz/eligibility student/vr/eligibility; do
+            curl -sS -o /dev/null -w "$path %{http_code}\n" "https://lessons.futureperfect.education/api/v2/$path"
+          done
+          echo VR_READONLY_AUDIT_COMPLETE
