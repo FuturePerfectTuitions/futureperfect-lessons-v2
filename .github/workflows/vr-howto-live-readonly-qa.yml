@@ -107,6 +107,32 @@ jobs:
                 for status,y5,manual_y5,manual_any in pool.map(count_one,keys):
                   c[status]+=1;c['prepared_y5_eligible']+=y5;c['prepared_y5_manual_howto']+=manual_y5;c['prepared_y4_or_y5_manual_howto']+=manual_any
               print('AGGREGATE_PREPARED_ENTITLEMENTS',dict(c),'scope_count',len(keys))
+              # SELECT-only assignment intersection. Student IDs exist only in process memory;
+              # neither query rows nor source KV records are emitted or persisted.
+              db=next(x for x in bs if x['name']=='DB' and x['type']=='d1')
+              dbid=db.get('id') or db.get('database_id')
+              query="SELECT DISTINCT a.portal_user_id_norm FROM student_batch_assignments a JOIN batch_definitions b ON b.batch_key=a.batch_key WHERE lower(b.subject)='english' AND lower(b.stream)='11plus' AND b.school_year=5 AND a.effective_from<=? AND (a.effective_to IS NULL OR ?<a.effective_to) AND (b.active_from IS NULL OR b.active_from<=?) AND (b.active_to IS NULL OR ?<b.active_to)"
+              req=urllib.request.Request(base+'/d1/database/'+dbid+'/query',headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'},data=json.dumps({'sql':query,'params':[day]*4}).encode(),method='POST')
+              with urllib.request.urlopen(req,timeout=30) as rsp:
+                ans=json.loads(rsp.read())
+              assert ans['success'] and ans['result'][0]['success']
+              users={str(x['portal_user_id_norm']).lower() for x in ans['result'][0]['results']}
+              sc=collections.Counter();source_eligible=set();source_manual=set()
+              sn=next(x for x in bs if x['name']=='STUDENTS_KV')['namespace_id']
+              for user in users:
+                if not re.fullmatch(r'[a-z0-9][a-z0-9_-]{1,79}',user) or re.match(r'admin|trial',user):sc['source_excluded']+=1;continue
+                st,hh,val=read('/storage/kv/namespaces/'+sn+'/values/'+quote('user:'+user,safe=''))
+                if st!=200:sc['source_missing']+=1;continue
+                u=json.loads(val)
+                status=str(u.get('accountStatus') or u.get('status') or 'active').lower()
+                expires=str(u.get('expiresOn') or u.get('expires') or '')
+                if str(u.get('portalUserId','')).strip().lower()!=user or u.get('isAdmin') or u.get('superuser') or u.get('trial') is True or u.get('trialDeletedAt') or re.search(r'admin|trial',str(u.get('role') or u.get('accountType') or ''),re.I) or u.get('trialViews') or status!='active' or (expires and (not re.match(r'^\d{4}-\d{2}-\d{2}(?:$|T)',expires) or expires[:10]<day)):
+                  sc['source_excluded']+=1;continue
+                source_eligible.add(user)
+                if 'VR_HOWTO' in [str(x).strip() for x in (u.get('manualAccess') or {}).get('specialBuckets',[])]:source_manual.add(user)
+              sc['d1_active_assignment_users']=len(users);sc['source_eligible']=len(source_eligible);sc['canonical_manual_howto']=len(source_manual)
+              print('AGGREGATE_D1_SOURCE_ENTITLEMENTS',dict(sc))
+
             if worker=='fpt-portal-v2-rebuild-browser-prod':continue
             status,headers,package=read('/workers/scripts/'+worker)
             if status!=200:print('WORKER_PACKAGE',worker,status);continue
