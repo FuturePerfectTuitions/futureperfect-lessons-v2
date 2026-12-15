@@ -1,0 +1,101 @@
+name: VR Student hidden guarded production release
+# INERT until the owner-authorized release request file is deliberately committed.
+on:
+  push:
+    branches: [feature/vr-mastery-student-bridge-20261215]
+    paths: ['.github/vr-hidden-release-request.json']
+permissions:
+  contents: read
+concurrency:
+  group: portal-v2-student-vr-hidden
+  cancel-in-progress: false
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  WRANGLER_VERSION: '4.136.1'
+  VERIFIED_SOURCE: de7521291a99048b0fd8a6b7d23d83df8d16b68c
+jobs:
+  hidden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm explicit hidden-only release request and exact tested source
+        run: |
+          set -euo pipefail
+          jq -e --arg ref "$VERIFIED_SOURCE" '.approvedSourceCommit==$ref and .allowHiddenDeploy==true and .studentRelease==false and .mode=="hidden-forward-only"' .github/vr-hidden-release-request.json >/dev/null
+          git diff --exit-code "$VERIFIED_SOURCE" HEAD -- rebuild/student rebuild/shared tests/vr-mastery-student-runtime.mjs tests/completed-l3-v2-quiz-runtime.mjs tests/cp12-l2-l3-quiz-runtime.mjs tests/trial-full-l2-quiz-runtime.mjs
+          test "$GITHUB_REF" = 'refs/heads/feature/vr-mastery-student-bridge-20261215'
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          node --check ops/vr-student-hidden-release.mjs
+          node tests/vr-mastery-student-runtime.mjs
+          node tests/completed-l3-v2-quiz-runtime.mjs
+          node tests/cp12-l2-l3-quiz-runtime.mjs
+          node tests/trial-full-l2-quiz-runtime.mjs
+      - name: Fresh read-only code, route, binding and empty VR schema guard
+        run: node ops/vr-student-hidden-release.mjs preflight
+      - name: Dry-run exact disabled Student Worker bundle, no production write
+        run: |
+          set -euo pipefail
+          umask 077
+          npx --yes wrangler@"$WRANGLER_VERSION" deploy --dry-run --outdir /tmp/vr-student-hidden/dryrun --config rebuild/student/wrangler.vr-hidden-prod.toml >/tmp/vr-student-hidden/dryrun.log 2>&1
+          test -f /tmp/vr-student-hidden/dryrun/index.js
+          sha256sum /tmp/vr-student-hidden/dryrun/index.js | awk '{print $1}' >/tmp/vr-student-hidden/dryhash
+          for marker in '/api/v2/student/vr/eligibility' '/api/v2/student/vr/launch' '/api/v2/vr-bridge/redeem' '/api/v2/vr-bridge/validate' '/api/v2/vr-bridge/spark-eligibility' 'VR_STUDENT_RELEASE' 'VR_LOGOUT_RETRY' 'MATHS_11PLUS_QUIZ_L3_COMPLETED' 'completed-l3' 'trialDemo'; do grep -Fq "$marker" /tmp/vr-student-hidden/dryrun/index.js; done
+          echo VR_HIDDEN_BUNDLE_DRY_RUN_PASS
+      - name: Guard exact live state immediately before additive migration
+        run: node ops/vr-student-hidden-release.mjs recheck
+      - name: Apply only additive VR schema migration and verify
+        run: |
+          set -euo pipefail
+          umask 077
+          npx --yes wrangler@"$WRANGLER_VERSION" d1 execute DB --remote --yes --file rebuild/student/migrations/0001_vr_mastery.sql --config rebuild/student/wrangler.vr-hidden-prod.toml >/tmp/vr-student-hidden/migration.log 2>&1
+          node ops/vr-student-hidden-release.mjs schema
+      - name: Guard exact live state again before deploying disabled Student Worker
+        run: node ops/vr-student-hidden-release.mjs recheck
+      - name: Deploy Student Worker only, hidden flag false
+        run: |
+          set -euo pipefail
+          umask 077
+          grep -Fxq 'VR_STUDENT_RELEASE = "false"' rebuild/student/wrangler.vr-hidden-prod.toml
+          npx --yes wrangler@"$WRANGLER_VERSION" deploy --config rebuild/student/wrangler.vr-hidden-prod.toml --keep-vars --message 'Forward-only VR Mastery bridge; student release disabled' >/tmp/vr-student-hidden/deploy.log 2>&1
+          echo VR_HIDDEN_STUDENT_DEPLOY_COMMAND_COMPLETE
+      - name: Verify exact deployed code, original bindings, added secret names, flag and isolation
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 8); do
+            if node ops/vr-student-hidden-release.mjs post; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - name: Public unauthenticated and denied-origin regressions
+        run: |
+          set -euo pipefail
+          base=https://lessons.futureperfect.education
+          probe() { local expected="$1" path="$2"; shift 2; local actual; actual=$(curl -sS -D /tmp/vr-student-hidden/probe.headers -o /tmp/vr-student-hidden/probe.json -w '%{http_code}' "$base$path" "$@"); test "$actual" = "$expected"; grep -qi '^x-fpt-cp9-browser-facade: service-binding' /tmp/vr-student-hidden/probe.headers; echo "PROBE_PASS $path $actual"; }
+          probe 401 /api/v2/student/home
+          probe 401 /api/v2/student/quiz/eligibility
+          probe 401 /api/v2/student/quiz/launch -X POST -H "Origin: $base" -H 'Content-Type: application/json' --data '{}'
+          probe 403 /api/v2/student/quiz/launch -X POST -H 'Origin: https://evil.example' -H 'Content-Type: application/json' --data '{}'
+          probe 400 /api/v2/auth/login -X POST -H "Origin: $base" -H 'Content-Type: application/json' --data '{}'
+          probe 401 /api/v2/student/lessons/Y5E1
+          probe 503 /api/v2/student/vr/eligibility
+          jq -e '.eligible==false and .error=="VR_DISABLED"' /tmp/vr-student-hidden/probe.json >/dev/null
+          probe 503 /api/v2/student/vr/launch -X POST -H "Origin: $base" -H 'Content-Type: application/json' --data '{}'
+          probe 503 /api/v2/vr-bridge/redeem -X POST -H 'Content-Type: application/json' --data '{}'
+          probe 503 /api/v2/vr-bridge/validate -X POST -H 'Content-Type: application/json' --data '{}'
+          probe 401 /api/v2/vr-bridge/spark-eligibility -X POST -H 'Content-Type: application/json' --data '{}'
+          jq -e '.eligible==false' /tmp/vr-student-hidden/probe.json >/dev/null
+          status=$(curl -sS -o /tmp/vr-student-hidden/legacy-quiz.json -w '%{http_code}' 'https://fpt-portal-v2-worker.futureperfectlessons.workers.dev/api/v1/quiz-bridge/redeem' -X POST -H 'Content-Type: application/json' --data '{"code":"invalid"}')
+          test "$status" = 401
+          echo VR_HIDDEN_NO_STUDENT_VISIBILITY_PASS
+      - name: Final instruction on any failure
+        if: failure()
+        run: |
+          echo 'STOP. Do not release students or restore an older Worker. Inspect the failed guard, preserve the disabled flag, and implement a current-source forward-only fix.'
