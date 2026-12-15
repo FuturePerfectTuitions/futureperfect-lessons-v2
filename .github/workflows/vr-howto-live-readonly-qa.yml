@@ -18,7 +18,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import hashlib,json,os,re,urllib.request,urllib.error,pathlib
+          import hashlib,json,os,re,urllib.request,urllib.error,pathlib,urllib.parse
           from email.parser import BytesParser
           from email.policy import default
           acct=os.environ['CLOUDFLARE_ACCOUNT_ID']; token=os.environ['CLOUDFLARE_API_TOKEN']
@@ -44,13 +44,38 @@ jobs:
                 print('CATALOGUE_MATCH',worker,b['name'],len(items),'active',doc.get('active') if isinstance(doc,dict) else True,'exact_fixture',doc==fixture,'sha256',hashlib.sha256(val).hexdigest())
                 for x,y in zip(items,fixture['items']):
                   print('CATALOGUE_ITEM',x.get('id'),x.get('title'),bool(x.get('video',{}).get('screenpal')),x.get('video',{}).get('screenpal')==y.get('video',{}).get('screenpal'))
+            if worker=='fpt-portal-v2-rebuild-student-prod':
+              from urllib.parse import quote,urlsplit
+              binding=next(x for x in bs if x['name']=='READ_MODELS_KV' and x['type']=='kv_namespace')
+              ns=binding['namespace_id'];scope='special:VR_HOWTO';enc_scope=quote(scope,safe="~!*'()").replace('%','_')
+              pk='rm:v1:scope:'+enc_scope+':current'
+              def get(k):
+                st,hh,v=read('/storage/kv/namespaces/'+ns+'/values/'+quote(k,safe=''))
+                if st!=200:raise RuntimeError('PREPARED_KV_READ_STATUS_'+str(st))
+                return v
+              pointer=json.loads(get(pk));assert pointer['kind']=='prepared-read-model-pointer'
+              candidate=pointer['current'];vk='rm:v1:scope:'+enc_scope+':version:'+quote(candidate['version'],safe="~!*'()").replace('%','_')
+              raw=get(vk);envdoc=json.loads(raw);data=envdoc['payload']
+              assert envdoc['schemaVersion']==1 and envdoc['kind']=='prepared-read-model-envelope' and envdoc['scope']==scope and envdoc['version']==candidate['version']
+              stable=json.dumps(data,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()
+              digest=hashlib.sha256(stable).hexdigest()
+              assert digest==envdoc['sha256']==candidate['sha256']
+              assert not candidate.get('envelopeSha256') or hashlib.sha256(raw).hexdigest()==candidate['envelopeSha256']
+              assert data['kind']=='prepared-special-area' and data['bucketId']=='VR_HOWTO'
+              print('PREPARED_SPECIAL_VERIFIED',candidate['version'],digest,'items',len(data['items']))
+              assert len(data['items'])==len(fixture['items'])==11
+              for x,y in zip(data['items'],fixture['items']):
+                target=urlsplit(x.get('targetUrl',''))
+                correct=x.get('itemId')==y['id'] and x.get('title')==y['title'] and target.scheme=='https' and target.hostname=='go.screenpal.com' and y['video']['screenpal'] in target.path.split('/') and x.get('separator') is not True
+                print('PREPARED_CATALOGUE_ITEM',x.get('itemId'),x.get('title'),'verified_target',correct)
+                assert correct
             if worker=='fpt-portal-v2-rebuild-browser-prod':continue
             status,headers,package=read('/workers/scripts/'+worker)
             if status!=200:print('WORKER_PACKAGE',worker,status);continue
             ct=headers.get('Content-Type','')
             if 'multipart/' in ct:
               msg=BytesParser(policy=default).parsebytes(('Content-Type: '+ct+'\r\nMIME-Version: 1.0\r\n\r\n').encode()+package)
-              js='\n'.join((p.get_payload(decode=True) or b'').decode('utf-8','replace') for p in msg.iter_parts() if (p.get_filename() or '').endswith(('.js','.mjs')) or 'javascript' in p.get_content_type())
+              js='\n'.join((p.get_payload(decode=True) or b'').decode('utf-8','replace') for p in msg.iter_parts() if (p.get_filename() or p.get_param('name',header='content-disposition') or '').endswith(('.js','.mjs')) or 'javascript' in p.get_content_type())
             else:js=package.decode('utf-8','replace')
             print('WORKER_ROUTE_MARKERS',worker,'code_bytes',len(js),'VR_HOWTO',js.count('VR_HOWTO'),'special-areas',js.count('special-areas'),'special-resources',js.count('special-resources'),'howto',len(re.findall('how.?to',js,re.I)))
           host='https://lessons.futureperfect.education'
