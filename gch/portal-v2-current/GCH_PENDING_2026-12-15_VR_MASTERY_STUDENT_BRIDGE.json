@@ -1,0 +1,35 @@
+{
+  "documentType": "PENDING_SCOPE_OVERRIDE",
+  "status": "PRIVATE_BRANCH_NOT_DEPLOYED",
+  "date": "2026-12-15",
+  "scope": "Portal V2 Student Worker VR Mastery",
+  "source": {
+    "commit": "c494106443383135ead4ddff71ac6958dc8dd143",
+    "worker": "fpt-portal-v2-rebuild-student-prod",
+    "version": "14dd8e3f-1a18-4359-930b-8719f8a2dea9",
+    "deployedIndexSha256": "20adcb820b3f3de8a31a02e6b3dae3f314b0e970de54c3b0c79a93924b71cbba",
+    "readOnlyAuditRun": 49545955900,
+    "exactBundleMatch": true
+  },
+  "releaseGate": "VR_STUDENT_RELEASE defaults disabled. Do not deploy without root coordination + updated current GCH on authoritative main + verified DB migration, isolated secrets and private SPARK source integration.",
+  "entitlement": "Active normal canonical profile, exact current prepared English Year 5 11plus non-preview available view and effective canonical English Year 5 11plus assignment; all retained families; no historical/completed/manual fallback",
+  "newRoutes": [
+    "/api/v2/student/vr/eligibility",
+    "/api/v2/student/vr/launch",
+    "/api/v2/vr-bridge/redeem",
+    "/api/v2/vr-bridge/validate",
+    "/api/v2/vr-bridge/spark-eligibility"
+  ],
+  "secretBindings": [
+    "VR_BRIDGE_SECRET",
+    "VR_SPARK_SECRET"
+  ],
+  "logout": "Current stateless Portal session cookie verified; journal revokes exact signed session only before clearing cookie on active linked/eligible logout. Transient failure returns VR_LOGOUT_RETRY, so frontend must not swallow this error. No cross-device revocation.",
+  "preserve": [
+    "Existing Student Worker source and non-VR routes",
+    "Existing Maths, Trial, VR HowTo, resources",
+    "No shared Admin/Quiz Worker deployment",
+    "No Browser Worker deployment",
+    "No canonical access changes or frozen-bank writes"
+  ]
+}

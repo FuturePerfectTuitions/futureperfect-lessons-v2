@@ -1,0 +1,29 @@
+name: VR Mastery Student bridge synthetic regression
+on:
+  push:
+    branches: [feature/vr-mastery-student-bridge-20261215]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: VR bridge and preserved quiz regressions
+        run: |
+          set -euo pipefail
+          node --check rebuild/student/src/index.js
+          node --check rebuild/student/src/lib/vr-mastery-runtime.mjs
+          node --check rebuild/student/src/lib/vr-mastery-bridge.mjs
+          node tests/vr-mastery-student-runtime.mjs
+          node tests/completed-l3-v2-quiz-runtime.mjs
+          node tests/cp12-l2-l3-quiz-runtime.mjs
+          node tests/trial-full-l2-quiz-runtime.mjs
+          npx --yes wrangler@4.136.1 deploy --dry-run --outdir /tmp/student-vr --config rebuild/student/wrangler.toml
+          grep -RFq 'VR_STUDENT_RELEASE' /tmp/student-vr
+          grep -RFq 'MATHS_11PLUS_QUIZ_L3_COMPLETED' /tmp/student-vr
+          echo VR_STUDENT_SYNTHETIC_REGRESSION_PASS

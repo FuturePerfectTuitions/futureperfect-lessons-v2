@@ -3,13 +3,15 @@ import { createTrialRuntime } from './lib/trial-runtime.mjs';
 import { createVrHowToRuntime } from './lib/vr-howto-runtime.mjs';
 import { createQuizRuntime } from './lib/quiz-runtime.mjs';
 import { createTrialQuizRuntime } from './lib/trial-quiz-runtime.mjs';
+import { createVrMasteryRuntime } from './lib/vr-mastery-runtime.mjs';
 import { kvReadStore, resolveCurrentScope } from './lib/read-model-resolver.mjs';
 
 const baseRuntime = createStudentRuntime();
 const trialRuntime = createTrialRuntime(baseRuntime);
 const vrRuntime = createVrHowToRuntime(trialRuntime);
 const quizRuntime = createQuizRuntime(vrRuntime);
-const runtime = createTrialQuizRuntime(quizRuntime);
+const trialQuizRuntime = createTrialQuizRuntime(quizRuntime);
+const runtime = createVrMasteryRuntime(trialQuizRuntime);
 
 async function warmPreparedGlobal(env) {
   try {
