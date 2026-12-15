@@ -44,7 +44,10 @@ export function createVrMasteryAdapters(clock=Date.now){
   const catalogue=global.payload.catalogues?.['english-year5-11plus'];
   if(!view||view.subject!=='english'||view.current!==true||view.group!=='current'||view.lockedPreview===true||view.catalogueAvailable!==true||
      !catalogue||catalogue.subject!=='english'||catalogue.stream!=='11plus'||Number(catalogue.schoolYear)!==5)return null;
-  return {active:true,trial:false,year:5,subject:'english',stream:'11plus',current:true,lockedPreview:false};
+  const display=String(source.fullName||source.studentName||[source.firstName||account.firstName,source.lastName||source.surname].filter(Boolean).join(' ')).trim();
+  const studentDisplayName=display&&display.length<=120&&!/[\u0000-\u001f]/.test(display)?display:null;
+  const howToAvailable=(Array.isArray(access.payload.manualSpecialAreas)?access.payload.manualSpecialAreas:[]).some(x=>String(x).trim().toUpperCase()==='VR_HOWTO');
+  return {active:true,trial:false,year:5,subject:'english',stream:'11plus',current:true,lockedPreview:false,studentDisplayName,howToAvailable};
  }
  async function sessionStillValid(env,user,sessionHash,expiresAt){
   if(!validUser(user)||!Number.isSafeInteger(expiresAt)||expiresAt<=clock())return false;

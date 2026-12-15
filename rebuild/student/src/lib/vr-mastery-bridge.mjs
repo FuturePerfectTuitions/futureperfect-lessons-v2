@@ -16,7 +16,7 @@ export async function activeYear5English11plus(db,user,day){
 }
 export function createVrBridge(next,{verifyPortalSession,loadCurrentProfile,sessionStillValid,clock=Date.now}){
  if(!next?.fetch||typeof verifyPortalSession!=='function'||typeof loadCurrentProfile!=='function'||typeof sessionStillValid!=='function')throw Error('LIVE_PORTAL_ADAPTER_REQUIRED');
- async function profile(env,user){let p=await loadCurrentProfile(env,user);const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(clock()));return okProfile(p)&&await activeYear5English11plus(env.DB,user,day);}
+ async function profile(env,user){let p=await loadCurrentProfile(env,user);const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(clock()));return okProfile(p)&&await activeYear5English11plus(env.DB,user,day)?p:null;}
  async function acquire(req,env){
   const s=await verifyPortalSession(req,env);
   if(!s||!s.user||s.user==='admin'||!s.sessionHash||!Number.isSafeInteger(s.expiresAt)||s.expiresAt<=clock())return null;
@@ -41,11 +41,13 @@ export function createVrBridge(next,{verifyPortalSession,loadCurrentProfile,sess
    if(typeof secret!=='string'||!/^[a-f0-9]{64}$/.test(secret))return json({error:'BAD_GRANT'},400);
    const key=await hash(secret);
    const row=redeem?await env.DB.prepare('SELECT * FROM vr_launch_grants WHERE code_hash=? AND redeemed_at IS NULL AND revoked_at IS NULL AND code_expiry>? AND session_expiry>?').bind(key,at,at).first():await env.DB.prepare('SELECT * FROM vr_launch_grants WHERE grant_hash=? AND redeemed_at IS NOT NULL AND revoked_at IS NULL AND session_expiry>?').bind(key,at).first();
-   if(!row||!(await profile(env,row.user_id))||!(await sessionStillValid(env,row.user_id,row.portal_session_hash,row.session_expiry)))return json({error:'GRANT_INVALID'},403);
-   if(!redeem)return json({ok:true,portalUserId:row.user_id,context:CONTEXT});
+   const current=row?await profile(env,row.user_id):null;
+   if(!row||!current||!(await sessionStillValid(env,row.user_id,row.portal_session_hash,row.session_expiry)))return json({error:'GRANT_INVALID'},403);
+   const profileFields={studentDisplayName:current.studentDisplayName||null,howToAvailable:current.howToAvailable===true};
+   if(!redeem)return json({ok:true,portalUserId:row.user_id,context:CONTEXT,...profileFields});
    const grant=random(),commitTime=clock();const claim=await env.DB.prepare('UPDATE vr_launch_grants SET grant_hash=?,redeemed_at=? WHERE code_hash=? AND redeemed_at IS NULL AND revoked_at IS NULL AND code_expiry>? AND session_expiry>?').bind(await hash(grant),commitTime,key,commitTime,commitTime).run();
    if(claim.meta?.changes!==1)return json({error:'CODE_USED'},410);
-   return json({ok:true,portalUserId:row.user_id,grant,expiresAt:row.session_expiry,context:CONTEXT});
+   return json({ok:true,portalUserId:row.user_id,grant,expiresAt:row.session_expiry,context:CONTEXT,...profileFields});
   }catch{return json({error:'VR_BRIDGE_UNAVAILABLE'},503);}
  }};
 }
