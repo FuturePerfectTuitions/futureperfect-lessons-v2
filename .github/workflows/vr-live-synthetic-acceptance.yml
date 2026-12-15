@@ -1,0 +1,30 @@
+name: VR live synthetic end-to-end login and tutor delivery
+on:
+  push:
+    branches: [feature/vr-mastery-student-bridge-20261215]
+    paths: ['.github/vr-live-fixture-request.json']
+permissions:
+  contents: read
+concurrency:
+  group: vr-live-synthetic-acceptance
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Owner-only scoped fixture request
+        run: |
+          set -euo pipefail
+          jq -e '.studentRelease==false and .ownerAuthorised==true and .tutorRecipient=="sej@futureperfect.education" and .fixture=="vraccept-458d2aaeb44aa26cca299c550a172f2e"' .github/vr-live-fixture-request.json >/dev/null
+          node --check ops/vr-live-synthetic-acceptance.mjs
+          node ops/vr-live-synthetic-acceptance.mjs
