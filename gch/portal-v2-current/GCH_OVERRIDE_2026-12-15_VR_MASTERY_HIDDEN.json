@@ -46,7 +46,7 @@
     "sessionRevocation": true,
     "distinctSparkSecret": true,
     "noRealStudentDataMutation": true,
-    "fixtureAuthorisation": "OWNER_APPROVED_SINGLE_SYNTHETIC_TEMPORARY_IDENTITY"
+    "fixtureAuthorisation": "APPROVED_FULFILLED_CLEANUP_PASS"
   },
   "verification": {
     "syntheticMathsL2L3Trial": "PASS",
@@ -57,7 +57,7 @@
     "bankCommit": "2bf7b6d0627fbead9d1bd54318269a65b5a037cf",
     "metadataCommit": "d14b3c76921fce850e6aaedd012446ddce3dc41c",
     "bankReadbackRun": 49548088055,
-    "liveLaunch": "NOT COMPLETE",
+    "liveLaunch": "ACCEPTANCE_PASSED_ACTIVATION_PENDING",
     "publicRouteRecheck": {
       "run": 49550577524,
       "result": "PASS"
@@ -92,8 +92,10 @@
       "bindingReadbackRun": 49560935721,
       "bankReadbackRun": 49561119818,
       "fixtureGateRuntime": 49561767512,
-      "liveTutorDelivery": "NOT_YET_VERIFIED",
-      "fixtureVerification": "RETRY_PENDING"
+      "liveTutorDelivery": "PROVIDER_ACCEPTED_EXACT_SYNTHETIC_TUTOR_REQUEST; INBOX_READBACK_NOT_CONFIRMED",
+      "fixtureVerification": "PASS_SIGNED_PORTAL_SINGLE_USE_VR_LOGIN_STRETCH_TIMED_COOLDOWN_LOGOUT_AND_CLEANUP",
+      "fixtureRun": 49563786866,
+      "directPrivateBridgeRun": 49563585417
     }
   },
   "permanentRule": "No launch, no rollback to older source; preserve new disabled VR bridge and existing Maths/Trial/data safeguards. Complete end-to-end synthetic acceptance, tutor delivery and reserve policy before enabling student release."
