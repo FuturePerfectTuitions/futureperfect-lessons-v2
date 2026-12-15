@@ -4,8 +4,8 @@
   "tutorRecipient": "sej@futureperfect.education",
   "fixture": "vraccept-458d2aaeb44aa26cca299c550a172f2e",
   "portalGateRun": 49561496586,
-  "vrGateRun": 49561767512,
+  "vrGateRun": 49563585417,
   "bankReadback": 49561119818,
-  "retry": "Readback must wait for exact model candidate and pointer; validate previous fixture cleanup before mutation",
-  "priorRun": 49562100414
+  "retry": "Verified successful signed Portal login and eligible fixture, handoff failed public route. Private direct service binding now verified.",
+  "priorRun": 49562382896
 }
