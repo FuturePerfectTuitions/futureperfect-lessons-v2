@@ -63,7 +63,8 @@
       "redirectCompatibilityFix": {
         "source": "aa70429946aafe7325cce928d094582765067b83",
         "ci": 49552627770,
-        "status": "PENDING"
+        "status": "PASS_HIDDEN_DEPLOY",
+        "deployRun": 49552831078
       }
     },
     "sparkPreview": {
@@ -73,8 +74,9 @@
       "zeroMailVerified": true,
       "vrWeeklyEnabled": false,
       "retryRun": 49552681991,
-      "retryResult": "PENDING",
-      "fixCommit": "4fe01565073b6ebd97600fbf8465acc2bfb29b69"
+      "retryResult": "PASS_FOUR_REPORTS_ZERO_EMAIL",
+      "fixCommit": "4fe01565073b6ebd97600fbf8465acc2bfb29b69",
+      "regression": "21/21"
     }
   },
   "permanentRule": "No launch, no rollback to older source; preserve new disabled VR bridge and existing Maths/Trial/data safeguards. Complete end-to-end synthetic acceptance, tutor delivery and reserve policy before enabling student release."
