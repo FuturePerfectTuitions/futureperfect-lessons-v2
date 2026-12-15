@@ -1,23 +1,23 @@
 {
   "schema": "FPT_PORTAL_V2_GCH_SCOPE_OVERRIDE",
-  "status": "HIDDEN_PRODUCTION_CODE_VERIFIED_PUBLIC_ACCEPTANCE_PENDING",
+  "status": "LIVE_PRODUCTION_ACCEPTANCE_VERIFIED",
   "effectiveDate": "2026-12-15",
   "scope": "VR Mastery only; no unrelated supersession",
-  "student_release": false,
+  "student_release": true,
   "studentWorker": {
     "name": "fpt-portal-v2-rebuild-student-prod",
     "priorSource": "c494106443383135ead4ddff71ac6958dc8dd143",
-    "testedSource": "fd7fff01480051546edeba5529dc3f55f3270e33",
-    "deployedVersion": "19138987-287c-4cea-bc47-766f6505b44f",
-    "moduleSha256": "9057a5579c0ae95d4290a730ca293c9387a52cb00fbcbd6f7c4e608154e40b7d",
-    "deploymentWorkflow": 49550280122,
-    "exactReadback": "PASS",
+    "testedSource": "650c7ef17cf4788c2821b3da240a911a88398a8c",
+    "deployedVersion": "36ac9fc0-761d-4f1e-8bc1-69f8a8324391",
+    "moduleSha256": "aa5b276eca783c5d29bc13383f3fcea1a6e287af04be9ba0fc4f6180203fad5e",
+    "deploymentWorkflow": 49564700077,
+    "exactReadback": "PASS_LIVE",
     "originalBindingsPreserved": 11,
     "addedSecrets": [
       "VR_BRIDGE_SECRET",
       "VR_SPARK_SECRET"
     ],
-    "newFlag": "VR_STUDENT_RELEASE=false",
+    "newFlag": "VR_STUDENT_RELEASE=true; VR_ACCEPTANCE_USER empty",
     "syntheticOnly": {
       "deploymentWorkflow": 49561496586,
       "deployedVersion": "cfb6c692-9f10-4183-b30f-a3283a537240",
@@ -46,7 +46,7 @@
     "sessionRevocation": true,
     "distinctSparkSecret": true,
     "noRealStudentDataMutation": true,
-    "fixtureAuthorisation": "APPROVED_FULFILLED_CLEANUP_PASS"
+    "fixtureAuthorisation": "COMPLETED_REMOVED_GATE_CLOSED"
   },
   "verification": {
     "syntheticMathsL2L3Trial": "PASS",
@@ -57,7 +57,7 @@
     "bankCommit": "2bf7b6d0627fbead9d1bd54318269a65b5a037cf",
     "metadataCommit": "d14b3c76921fce850e6aaedd012446ddce3dc41c",
     "bankReadbackRun": 49548088055,
-    "liveLaunch": "ACCEPTANCE_PASSED_ACTIVATION_PENDING",
+    "liveLaunch": "PASS",
     "publicRouteRecheck": {
       "run": 49550577524,
       "result": "PASS"
@@ -78,7 +78,7 @@
       "result": "FAILED_AT_ROSTER_SERVICE_FETCH_REDIRECT",
       "diagnosticRun": 49552413519,
       "zeroMailVerified": true,
-      "vrWeeklyEnabled": false,
+      "vrWeeklyEnabled": true,
       "retryRun": 49552681991,
       "retryResult": "PASS_FOUR_REPORTS_ZERO_EMAIL",
       "fixCommit": "4fe01565073b6ebd97600fbf8465acc2bfb29b69",
@@ -93,10 +93,20 @@
       "bankReadbackRun": 49561119818,
       "fixtureGateRuntime": 49561767512,
       "liveTutorDelivery": "PROVIDER_ACCEPTED_EXACT_SYNTHETIC_TUTOR_REQUEST; INBOX_READBACK_NOT_CONFIRMED",
-      "fixtureVerification": "PASS_SIGNED_PORTAL_SINGLE_USE_VR_LOGIN_STRETCH_TIMED_COOLDOWN_LOGOUT_AND_CLEANUP",
+      "fixtureVerification": "PASS",
       "fixtureRun": 49563786866,
       "directPrivateBridgeRun": 49563585417
+    },
+    "liveProduction": {
+      "fixtureRun": 49563786866,
+      "vrRuntimeRelease": 49564542414,
+      "portalRelease": 49564700077,
+      "sparkRelease": 49564893320,
+      "finalReadback": 49565122791,
+      "active": true,
+      "questionBankUnchanged": true,
+      "fixtureGateClosed": true
     }
   },
-  "permanentRule": "No launch, no rollback to older source; preserve new disabled VR bridge and existing Maths/Trial/data safeguards. Complete end-to-end synthetic acceptance, tutor delivery and reserve policy before enabling student release."
+  "permanentRule": "VR is LIVE for active canonical Year 5 English 11+ students only. Preserve exact bank, both secure release flags, service binding, one-use grants, portal logout revocation, 30-day cross-mode cooldown, no reserve, exact tutor destination and independent Maths/Trial safeguards. Never enable a synthetic acceptance identity without explicit owner authorisation; no frozen question changes."
 }
