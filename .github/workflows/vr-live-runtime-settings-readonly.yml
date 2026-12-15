@@ -1,0 +1,25 @@
+name: VR Student live runtime settings read-only audit
+on:
+  push:
+    branches: [audit/vr-student-production-source-20261215]
+    paths: ['.github/workflows/vr-live-runtime-settings-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Exact runtime settings only, no binding values
+        run: |
+          set -euo pipefail
+          W=fpt-portal-v2-rebuild-student-prod
+          base="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$W"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          curl -fsS "$base/settings" -H "$auth" -o /tmp/settings.json
+          jq -e '.success==true' /tmp/settings.json >/dev/null
+          jq -c '.result|{compatibility_date,compatibility_flags,placement,observability,usage_model,limits,tail_count:(.tail_consumers|length),logpush}' /tmp/settings.json
+          curl -fsS "$base/subdomain" -H "$auth" | jq -c '.result'
