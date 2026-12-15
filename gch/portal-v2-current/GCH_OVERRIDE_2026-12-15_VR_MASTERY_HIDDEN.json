@@ -1,0 +1,50 @@
+{
+  "schema": "FPT_PORTAL_V2_GCH_SCOPE_OVERRIDE",
+  "status": "HIDDEN_PRODUCTION_CODE_VERIFIED_PUBLIC_ACCEPTANCE_PENDING",
+  "effectiveDate": "2026-12-15",
+  "scope": "VR Mastery only; no unrelated supersession",
+  "student_release": false,
+  "studentWorker": {
+    "name": "fpt-portal-v2-rebuild-student-prod",
+    "priorSource": "c494106443383135ead4ddff71ac6958dc8dd143",
+    "testedSource": "fd7fff01480051546edeba5529dc3f55f3270e33",
+    "deployedVersion": "19138987-287c-4cea-bc47-766f6505b44f",
+    "moduleSha256": "9057a5579c0ae95d4290a730ca293c9387a52cb00fbcbd6f7c4e608154e40b7d",
+    "deploymentWorkflow": 49550280122,
+    "exactReadback": "PASS",
+    "originalBindingsPreserved": 11,
+    "addedSecrets": [
+      "VR_BRIDGE_SECRET",
+      "VR_SPARK_SECRET"
+    ],
+    "newFlag": "VR_STUDENT_RELEASE=false"
+  },
+  "productionTopology": {
+    "publicHost": "lessons.futureperfect.education",
+    "browserWorker": "fpt-portal-v2-rebuild-browser-prod",
+    "serviceBinding": "STAGING_API",
+    "browserDeployment": "not yet changed by this release",
+    "sharedLegacyWorker": "unchanged"
+  },
+  "security": {
+    "activeYear5English11PlusOnly": true,
+    "canonicalPreparedAssignmentCheck": true,
+    "secureSingleUseLaunchGrants": true,
+    "sessionRevocation": true,
+    "distinctSparkSecret": true,
+    "noRealStudentDataMutation": true,
+    "fixtureAuthorisation": "PENDING"
+  },
+  "verification": {
+    "syntheticMathsL2L3Trial": "PASS",
+    "schemaReadback": "PASS",
+    "publicBaselineMaths": "PASS_FIRST_SIX_PROBES",
+    "publicWorkflowFinalStatus": "FAILED_AT_VR_PROBE; recheck required",
+    "browserObservation": "VR eligibility returned {ok:false,eligible:false,error:VR_DISABLED}",
+    "bankCommit": "2bf7b6d0627fbead9d1bd54318269a65b5a037cf",
+    "metadataCommit": "d14b3c76921fce850e6aaedd012446ddce3dc41c",
+    "bankReadbackRun": 49548088055,
+    "liveLaunch": "NOT COMPLETE"
+  },
+  "permanentRule": "No launch, no rollback to older source; preserve new disabled VR bridge and existing Maths/Trial/data safeguards. Complete end-to-end synthetic acceptance, tutor delivery and reserve policy before enabling student release."
+}
