@@ -48,6 +48,10 @@ try{
  // Refuse to touch a pre-existing account, scope, grants or test records.
  const salt=await kvGet(models,'meta:scope-salt');ck(/^[0-9a-f]{64}$/i.test(salt||''),'SCOPE_SALT');
  scope='access:'+await opaqueAccessScopeId(fixture,salt);
+ const versionPrefix=pointerKey(scope).replace(/:current$/,':version:');
+ const list=await api('/storage/kv/namespaces/'+models+'/keys?prefix='+encodeURIComponent(versionPrefix));
+ ck(Array.isArray(list),'FIXTURE_VERSION_LIST');for(const x of list){ck(x.name.startsWith(versionPrefix),'FIXTURE_VERSION_SCOPE');await kvDelete(models,x.name);}
+ const leftovers=await api('/storage/kv/namespaces/'+models+'/keys?prefix='+encodeURIComponent(versionPrefix));ck(leftovers.length===0,'PRIOR_FIXTURE_VERSION_NOT_CLEARED');
  let absent=false;for(let i=0;i<20;i++){if(await kvGet(students,profileKey)===null&&await kvGet(models,pointerKey(scope))===null){absent=true;break}await sleep(5000)}ck(absent,'PROFILE_OR_SCOPE_ALREADY_EXISTS');
  ck((await query(portalDb,'SELECT count(*) n FROM student_batch_assignments WHERE portal_user_id_norm=?',[fixture]))[0].n===0,'ASSIGNMENT_EXISTS');
  ck((await query(portalDb,'SELECT count(*) n FROM vr_launch_grants WHERE user_id=?',[fixture]))[0].n===0,'GRANT_EXISTS');
