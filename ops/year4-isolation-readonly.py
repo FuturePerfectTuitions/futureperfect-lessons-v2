@@ -13,7 +13,8 @@ v=get(p+'/deployments')['deployments'][0]['versions']
 assert v==[{'version_id':'027cf0c9-13aa-402c-87c2-f3d0cf420669','percentage':100}]
 mime,data=get(p,True)
 m=BytesParser(policy=default).parsebytes(('Content-Type: '+mime+'\r\nMIME-Version: 1.0\r\n\r\n').encode()+data)
-parts=[x.get_payload(decode=True) for x in m.iter_parts() if x.get_content_type() in ('application/javascript','text/javascript','application/javascript+module')]
+parts=[x.get_payload(decode=True) for x in m.walk() if not x.is_multipart() and ((x.get_filename() or x.get_param('name',header='content-disposition') or '').endswith(('.js','.mjs')) or 'javascript' in x.get_content_type())]
+if not parts and not m.is_multipart():parts=[data]
 assert parts
 src=b'\n'.join(parts).decode()
 markers=['https://token.actions.githubusercontent.com','fpt-vr-review-staging-originality','owner-review-bridge.yml','refs/heads/main','1488122270','1492291285','RS256','/snapshot','/reserve','/commit']
