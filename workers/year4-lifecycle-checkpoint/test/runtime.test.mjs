@@ -1,0 +1,12 @@
+import {env,runInDurableObject,SELF} from 'cloudflare:test';
+import {test,expect} from 'vitest';
+const digest=n=>n.toString(16).padStart(64,'0');
+const initial={revision:0,digest:digest(0),revoked:false};
+const next={revision:1,digest:digest(1),previousDigest:digest(0),revoked:false};
+const stub=()=>env.CHECKPOINT.get(env.CHECKPOINT.newUniqueId());
+const call=(s,op,r)=>runInDurableObject(s,o=>o.synthetic(op,r));
+test('persistent readback across calls',async()=>{const s=stub();expect((await call(s,'seed',initial)).status).toBe(200);expect((await call(s,'update',next)).status).toBe(200);expect((await call(s,'read')).record.digest).toBe(digest(1));});
+test('transactional checkpoint and history',async()=>{const s=stub();await call(s,'seed',initial);await call(s,'update',next);await runInDurableObject(s,async(o,state)=>{expect(await state.storage.get('checkpoint')).toEqual(await state.storage.get('synthetic-history'));});});
+test('concurrent conflicts',async()=>{const s=stub();await call(s,'seed',initial);const results=await Promise.all([call(s,'update',next),call(s,'update',{...next,digest:digest(2)})]);expect(results.map(x=>x.status).sort()).toEqual([200,409]);});
+test('reset and revocation rejected',async()=>{const s=stub();await call(s,'seed',initial);await call(s,'update',{...next,revoked:true});expect((await call(s,'seed',initial)).status).toBe(409);expect((await call(s,'update',{...next,revision:2,previousDigest:digest(1)})).status).toBe(409);});
+test('external access fails closed',async()=>{expect((await SELF.fetch('https://example.test/')).status).toBe(503);});

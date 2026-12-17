@@ -1,0 +1,11 @@
+name = "fpt-year4-lifecycle-checkpoint"
+main = "src/index.mjs"
+compatibility_date = "2025-04-01"
+[vars]
+SYNTHETIC_TEST_ONLY = "true"
+[[durable_objects.bindings]]
+name = "CHECKPOINT"
+class_name = "Year4MonotonicCheckpoint"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Year4MonotonicCheckpoint"]
