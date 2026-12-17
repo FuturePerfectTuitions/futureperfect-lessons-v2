@@ -1,0 +1,30 @@
+name: Year 4 exact originality rebuild verification
+on:
+  push:
+    branches: [audit/year4-production-readonly-20261217]
+    paths: ['.github/workflows/year4-originality-rebuild.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: FuturePerfectTuitions/futureperfect-11plus-practice
+          ref: 2a7f45be5048fe6e4c26619055d02edc7afcbf49
+          persist-credentials: false
+      - name: Rebuild without production credentials
+        working-directory: vr-staging-originality
+        run: |
+          set -euo pipefail
+          node --test coordinator.test.mjs
+          npx --yes wrangler@4.50.0 deploy --dry-run --outdir /tmp/originality-rebuild
+          python3 - <<'PY'
+          import pathlib,hashlib,json
+          expected='dd165d76d230d717797051f9c09cedbc3da900b77278ad3777d9f924538e18c1'
+          rows=[{'file':p.name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in pathlib.Path('/tmp/originality-rebuild').rglob('*') if p.is_file()]
+          print(json.dumps({'rebuild_hashes':rows,'exact_match':any(x['sha256']==expected for x in rows)}))
+          assert any(x['sha256']==expected for x in rows)
+          PY
