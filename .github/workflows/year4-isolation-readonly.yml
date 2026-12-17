@@ -17,3 +17,5 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 ops/year4-isolation-readonly.py
+
+# Retry module MIME parsing with read-only audit.
