@@ -1,0 +1,20 @@
+name: Dedicated Year 4 lifecycle history provisioning
+on:
+  push:
+    branches: [audit/year4-production-readonly-20261217]
+    paths: ['.github/workflows/year4-lifecycle-bucket.yml']
+permissions:
+  contents: read
+jobs:
+  provision:
+    if: github.actor == 'FuturePerfectTuitions'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 ops/year4-lifecycle-bucket.py
