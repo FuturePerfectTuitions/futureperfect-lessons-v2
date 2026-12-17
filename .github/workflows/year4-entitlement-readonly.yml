@@ -1,0 +1,17 @@
+name: Year 4 entitlement source read-only audit
+on:
+  push:
+    branches: [audit/year4-production-readonly-20261217]
+    paths: ['.github/workflows/year4-entitlement-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ops/year4-entitlement-readonly.py
