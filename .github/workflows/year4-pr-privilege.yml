@@ -1,0 +1,16 @@
+name: Year 4 historical PR privilege assessment
+on:
+  push:
+    branches: [audit/year4-production-readonly-20261217]
+    paths: ['.github/workflows/year4-pr-privilege.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 ops/year4-pr-privilege.py
