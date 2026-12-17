@@ -9,3 +9,7 @@ class_name = "Year4MonotonicCheckpoint"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Year4MonotonicCheckpoint"]
+
+[[r2_buckets]]
+binding = "SYNTHETIC_HISTORY"
+bucket_name = "synthetic-year4-checkpoint-history"
