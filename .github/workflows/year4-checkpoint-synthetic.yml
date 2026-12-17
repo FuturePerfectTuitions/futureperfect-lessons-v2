@@ -1,0 +1,17 @@
+name: Year 4 checkpoint synthetic
+on:
+  push:
+    branches: [owner/year4-checkpoint-synthetic-20261217]
+    paths:
+      - 'workers/year4-lifecycle-checkpoint/**'
+      - '.github/workflows/year4-checkpoint-synthetic.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node --test workers/year4-lifecycle-checkpoint/test/checkpoint.test.mjs
