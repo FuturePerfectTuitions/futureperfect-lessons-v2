@@ -13,7 +13,7 @@ const server=http.createServer(async(req,res)=>{
     const filename=path.resolve(root,'.'+url.pathname);
     if(!filename.startsWith(root+path.sep))throw Error('OUTSIDE_FIXTURE');
     const data=await fs.readFile(filename);
-    res.writeHead(200,{'Content-Type':filename.endsWith('.js')?'application/javascript':filename.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream','Cache-Control':'no-store'});
+    res.writeHead(200,{'Content-Type':(/\.m?js$/.test(filename))?'application/javascript':filename.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream','Cache-Control':'no-store'});
     res.end(data);
   } catch { res.writeHead(404);res.end() }
 });
@@ -65,7 +65,7 @@ try {
     // Synthetic layout exposure only; no authenticated production requests.
     $('loginCard').classList.add('hidden');$('importCard').classList.remove('hidden');
     const tabs=[...document.querySelectorAll('#adminToolTabs [role=tab]')];
-    const expected=['Lesson Release Import','Create Student Login','Transfer Student Batch','Portal Login Details','Create Trial ID','Replace Resource'];
+    const expected=['Lesson Release Import','Student Register','Create Student Login','Transfer Student Batch','Portal Login Details','Create Trial ID','Replace Resource'];
     check(JSON.stringify(tabs.map(t=>t.textContent))===JSON.stringify(expected),'TAB_LABELS');
     check(!visible(document.querySelector('.admin-tools-grid')),'OLD_CARDS_VISIBLE');
     const selected=id=>{
@@ -75,19 +75,45 @@ try {
     };
     selected('lessonReleaseSection');
     for(const tab of tabs){tab.click();selected(tab.getAttribute('aria-controls'))}
-    tabs[1].click();$('studentFirstName').value='Synthetic';
-    tabs[2].click();tabs[1].click();
+    tabs[2].click();$('studentFirstName').value='Synthetic';
+    tabs[4].click();tabs[3].click();
     check($('studentFirstName').value==='Synthetic','FORM_STATE_LOST');
-    tabs[1].dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+    tabs[2].dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
     selected('studentTransferSection');
     $('transferTargetId').value='fixturetarget';
     $('transferReferenceId').value='fixturereference';
-    tabs[3].click();tabs[2].click();
+    tabs[4].click();tabs[3].click();
     check($('transferTargetId').value==='fixturetarget'&&$('transferReferenceId').value==='fixturereference','TRANSFER_FORM_STATE_LOST');
     check(visible($('adminLogoutBtn')),'LOGOUT_NOT_VISIBLE');
     return true;
   }).toString()+")()");
   assert.equal(tested,true);
+  const parsed=await evaluate(`(async()=>{const {readRegistrationWorkbook}=await import('/assets/registration-workbook.mjs');const bytes=await (await fetch('/tests/fixtures/registration.xlsx')).arrayBuffer();const file=new File([bytes],'registration.xlsx');const result=await readRegistrationWorkbook(file);return result;})()`);
+  assert.equal(parsed.details.firstName,'Example');
+  assert.equal(parsed.details.lastName,'Fixture');
+  assert.equal(parsed.details.dateOfBirth,'2017-08-31');
+  assert.equal(parsed.details.registrationDate,'2026-11-01');
+  assert.equal(parsed.details.parentName,'Parent Fixture');
+  assert.equal(parsed.details.parentEmail,'parent@example.test');
+  assert.equal(parsed.details.schoolYear,'Year 5');
+  assert.equal(parsed.warnings.length,2);
+  const registerUi=await evaluate(`(async()=>{
+    const $=id=>document.getElementById(id);localStorage.setItem('fptAdminImportToken','synthetic');
+    $('adminTab-registrationSection').click();$('registrationNew').click();
+    const values=${JSON.stringify(parsed.details)};
+    for(const [k,v] of Object.entries(values))$('reg-'+k).value=v;
+    let saved=false;
+    window.fetch=async(url,options)=>{const b=JSON.parse(options.body);if(url.endsWith('/preview'))return Response.json({ok:true,registrationId:'fixture-id',version:0,details:b.details,portalUserId:'',account:null,changes:[{field:'firstName',before:'',after:'Example'}],proposedPortalUserId:'Example3108'});if(url.endsWith('/save')){if(b.confirmed!==true)throw Error('CONFIRMATION_REQUIRED');saved=true;return Response.json({ok:true,record:{registrationId:'fixture-id',version:1,portalUserId:'',details:b.details}});}throw Error('UNEXPECTED_NETWORK');};
+    await $('registrationForm').onsubmit({preventDefault(){}});
+    if(!$('registrationReview').textContent.includes('Example3108'))throw Error('REVIEW_MISSING');
+    await $('registrationSave').onclick();if(!saved)throw Error('NOT_SAVED');
+    $('registrationCreate').click();
+    if($('studentFirstName').value!=='Example'||$('studentDob').value!=='2017-08-31'||$('studentJoinDate').value!=='')throw Error('CREATE_PREFILL_WRONG');
+    if(!$('registrationCreateNote').textContent.includes('actual join date'))throw Error('JOIN_DATE_NOT_EXPLICIT');
+    return true;
+  })()`);
+  assert.equal(registerUi,true);
+  console.log('REGISTRATION_WORKBOOK_AND_REVIEW_BROWSER_PASS');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   assert.equal(await evaluate("document.querySelectorAll('#importCard > [role=tabpanel]:not([hidden])').length"),1);
   await call('Page.addScriptToEvaluateOnNewDocument',{source:"window.__adminFixtureReloaded=true"});
@@ -100,3 +126,4 @@ try {
   socket?.close();chrome.kill();await new Promise(resolve=>server.close(resolve));
   await fs.rm(profile,{recursive:true,force:true}).catch(()=>{});
 }
+

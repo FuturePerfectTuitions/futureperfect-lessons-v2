@@ -193,9 +193,13 @@ export async function handleAdminPortalLoginLookup(request, env) {
 }
 
 export {
+  adminSessionAuthorised,
+  allowedOrigin,
+  json,
   LOOKUP_PATH,
   RESET_CREDENTIALS_PATH,
   validPortalId,
   resettablePortalId,
   credentialPresence
 };
+

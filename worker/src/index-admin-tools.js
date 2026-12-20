@@ -1,3 +1,4 @@
+import { handleStudentRegistration } from './admin-student-registration.js';
 import currentWorker from './index-maths-equivalent-navigation-final.js';
 import {
   liveBatchCompatEnv,
@@ -17,6 +18,8 @@ export default {
     if (url.pathname.startsWith('/api/v1/admin/resources/')) {
       return handleAdminResourceRequest(request, env, ctx);
     }
+    const registrationResponse = await handleStudentRegistration(request, env);
+    if (registrationResponse) return registrationResponse;
     const transferResponse = await handleAdminStudentBatchTransfer(request, env);
     if (transferResponse) return transferResponse;
     const lookupResponse = await handleAdminPortalLoginLookup(request, env);
@@ -30,3 +33,4 @@ export default {
     );
   }
 };
+

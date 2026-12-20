@@ -21,7 +21,7 @@
   const card=document.getElementById('importCard');
   const grid=home?.querySelector('.admin-tools-grid');
   if(!home||!card||!grid||document.getElementById('adminToolTabs'))return;
-  const order=['lessonReleaseSection','studentManagerSection','studentTransferSection','portalLookupSection','trialManagerSection','replaceResourceSection'];
+  const order=['lessonReleaseSection','registrationSection','studentManagerSection','studentTransferSection','portalLookupSection','trialManagerSection','replaceResourceSection'];
   const entries=[...grid.querySelectorAll('button[data-admin-target]')].map(button=>{
     const id=button.dataset.adminTarget;
     const panel=document.getElementById(id);
@@ -95,3 +95,4 @@
   card.setAttribute('data-admin-tabbed','true');
   select(entries.some(e=>e.id===order[0])?order[0]:entries[0].id);
 })();
+
