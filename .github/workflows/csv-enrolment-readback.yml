@@ -1,0 +1,53 @@
+name: Exact CSV enrolment live readback
+on:
+  push:
+    branches: [feature/csv-subject-enrolment-20261220]
+    paths: ['.github/workflows/csv-enrolment-readback.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact accepted source without deployment
+        run: |
+          set -euo pipefail
+          node --experimental-default-type=module scripts/phase11-apply-package.mjs --write-dir /tmp/readback-navigation >/tmp/readback-navigation.log
+          npx --yes wrangler@4.125.0 deploy --config worker/wrangler.toml --dry-run --outdir /tmp/readback-worker
+      - name: Compare live module bytes and preserve all prior bindings
+        run: |
+          set -euo pipefail
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          curl -fsS --max-time 30 -D /tmp/live.headers -H "$AUTH" "$API/workers/scripts/fpt-portal-v2-worker" -o /tmp/live.bin
+          curl -fsS --max-time 30 -H "$AUTH" "$API/workers/scripts/fpt-portal-v2-worker/settings" -o /tmp/live-settings.json
+          python3 - <<'PY'
+          import hashlib,json,re
+          from pathlib import Path
+          from email.parser import BytesParser
+          from email.policy import default
+          ctype=re.search(r'(?im)^content-type:\s*([^\r\n]+)',Path('/tmp/live.headers').read_text('latin1')).group(1).strip()
+          message=BytesParser(policy=default).parsebytes(('Content-Type: '+ctype+'\r\nMIME-Version: 1.0\r\n\r\n').encode()+Path('/tmp/live.bin').read_bytes())
+          parts=list(message.iter_parts());assert len(parts)==1
+          part=parts[0]
+          name=part.get_filename() or part.get_param('name',header='content-disposition') or part.get_param('name')
+          assert name=='index-step11-year6-catalogue-boundary.js'
+          live=part.get_payload(decode=True)
+          built=Path('/tmp/readback-worker',name).read_bytes()
+          assert live==built, 'LIVE_SOURCE_BYTES_MISMATCH'
+          settings=json.loads(Path('/tmp/live-settings.json').read_text())['result']
+          bindings=sorted(settings['bindings'],key=lambda b:b['name'])
+          assert any(b['name']=='CSV_SUBJECT_ENROLMENT_ENABLE' and b.get('text')=='true' for b in bindings)
+          safe=[{'name':b['name'],'type':b['type']} if b['type']=='secret_text' else b for b in bindings if b['name']!='CSV_SUBJECT_ENROLMENT_ENABLE']
+          assert hashlib.sha256(json.dumps(safe,sort_keys=True,separators=(',',':')).encode()).hexdigest()=='40be1485b1530be4e8800c780d4f4fc1f82b154e9860126ae64b3bc9b8dddd86'
+          print('CSV_ENROLMENT_LIVE_EXACT_SOURCE_AND_BINDINGS_PASS')
+          print('LIVE_MODULE_SHA256='+hashlib.sha256(live).hexdigest())
+          PY

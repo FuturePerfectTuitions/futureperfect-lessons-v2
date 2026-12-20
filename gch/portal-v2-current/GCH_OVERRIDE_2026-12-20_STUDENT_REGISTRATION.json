@@ -21,7 +21,7 @@
     "bindingsSha256": "40be1485b1530be4e8800c780d4f4fc1f82b154e9860126ae64b3bc9b8dddd86",
     "localSqlAuthConcurrencyDuplicateSibling": "PASS",
     "browser": "PASS_SYNTHETIC_WORKBOOK_REVIEW_SAVE_AND_AUTO_LINK",
-    "deployment": "PENDING",
+    "deployment": "PASS",
     "registrationReleaseRun": 50627025329,
     "sharedCapabilityRegression": "PASS",
     "sparkReleaseRun": 50626928716,
@@ -33,7 +33,7 @@
     "authenticatedLiveFormSave": "Not performed; signed API and SQLite behavior tested with synthetic records; actual owner upload still required"
   },
   "csvSubjectEnrolment": {
-    "status": "IMPLEMENTED_PENDING_DEPLOYMENT",
+    "status": "DEPLOYED_FUNCTIONAL_REGRESSIONS_PASS_EXACT_READBACK_PENDING",
     "ownerAuthority": "Go ahead: confirmed CSV identifies existing pupil and additional subject without a new form",
     "identity": "Existing normalized Portal UserId, never parent email",
     "source": "CSV Mode resolves batch_definitions and must agree with canonical lesson subject and CSV Subject",
@@ -42,6 +42,10 @@
     "preserved": "Existing assignments, credentials, personal registration details, manual parent-email send, full libraries and blocks remain unchanged; no batch transfer or historical reactivation",
     "reporting": "Existing SPARK reads active canonical assignments for Year4/5 11plus and registered contact data each run",
     "tests": "Signed manual-email wrapper + real SQLite + prepared publication + both Year4/5 directions + duplicate/sibling/blocked/disabled/history/unknown batch guards + failure/retry",
-    "dataMutationDuringRelease": "None; no synthetic identity written to production; no email sent"
+    "dataMutationDuringRelease": "None; no synthetic identity written to production; no email sent",
+    "releaseRun": 50628710052,
+    "readOnlyBaselineRun": 50628216940,
+    "regression": "PASS_NEW_SIGNED_SQL_PREPARED_AND_EXISTING_19_PRESERVATION_SUITES_PLUS_REGISTER_BROWSER",
+    "authenticatedRealStudentImport": "Not performed; synthetic integration tests and protected live routes verified"
   }
 }

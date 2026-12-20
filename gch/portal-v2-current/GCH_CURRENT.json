@@ -1165,6 +1165,6 @@
     "status": "LIVE_VERIFIED",
     "authority": "gch/portal-v2-current/GCH_OVERRIDE_2026-12-20_STUDENT_REGISTRATION.json",
     "scope": "All years and subjects; private D1 register; optional verified portal link; SPARK consumes registered contacts for eligible Year4/5 11plus.",
-    "csvSubjectEnrolment": "Confirmed CSV import adds a previously absent subject using UserId and canonical batch, transactionally with lesson release; deployment pending."
+    "csvSubjectEnrolment": "LIVE: confirmed CSV adds a previously absent subject by UserId and canonical batch, transactionally with lesson release and verified prepared publication. Release run 50628710052."
   }
 }
