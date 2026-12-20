@@ -64,3 +64,5 @@ jobs:
           jq -e '.success == true and (.result[0].results | length >= 4)' /tmp/schema-check.json >/dev/null
           jq -c '[.result[0].results[].name]' /tmp/schema-check.json
           echo LIVE_SCHEMA_READONLY_PASS
+
+# Recheck baseline after the first registration deployment.

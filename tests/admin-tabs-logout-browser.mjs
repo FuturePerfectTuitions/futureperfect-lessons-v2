@@ -55,6 +55,7 @@ try {
   await call('Network.enable');
   // No live API traffic is permitted in the browser fixture.
   await call('Network.setBlockedURLs',{urls:['https://*','http://fpt-*']});
+  await call('Page.addScriptToEvaluateOnNewDocument',{source:"const nativeFetch=window.fetch.bind(window);window.fetch=(...args)=>window.__registrationMockApi?window.__registrationMockApi(...args):nativeFetch(...args);"});
   await call('Page.navigate',{url:base+'/admin-import.html'});
   await until(()=>evaluate("document.readyState==='complete'&&!!document.getElementById('adminToolTabs')"),'TABS_NOT_MOUNTED');
   const tested=await evaluate("("+(()=>{
@@ -102,14 +103,18 @@ try {
     $('adminTab-registrationSection').click();$('registrationNew').click();
     const values=${JSON.stringify(parsed.details)};
     for(const [k,v] of Object.entries(values))$('reg-'+k).value=v;
-    let saved=false;
-    window.fetch=async(url,options)=>{const b=JSON.parse(options.body);if(url.endsWith('/preview'))return Response.json({ok:true,registrationId:'fixture-id',version:0,details:b.details,portalUserId:'',account:null,changes:[{field:'firstName',before:'',after:'Example'}],proposedPortalUserId:'Example3108'});if(url.endsWith('/save')){if(b.confirmed!==true)throw Error('CONFIRMATION_REQUIRED');saved=true;return Response.json({ok:true,record:{registrationId:'fixture-id',version:1,portalUserId:'',details:b.details}});}throw Error('UNEXPECTED_NETWORK');};
+    let saved=false,linked=false;
+    window.__registrationMockApi=async(url,options)=>{const b=JSON.parse(options.body);if(url.endsWith('/preview'))return Response.json({ok:true,registrationId:'fixture-id',version:saved?1:0,details:b.details,portalUserId:b.portalUserId||'',account:null,changes:[{field:'firstName',before:'',after:'Example'}],proposedPortalUserId:'Example3108'});if(url.endsWith('/save')){if(b.confirmed!==true)throw Error('CONFIRMATION_REQUIRED');saved=true;linked=!!b.portalUserId;return Response.json({ok:true,record:{registrationId:'fixture-id',version:linked?2:1,portalUserId:b.portalUserId||'',details:b.details}});}if(url.endsWith('/students/create'))return Response.json({ok:true,portalUserId:'Example3108'});throw Error('UNEXPECTED_NETWORK');};
     await $('registrationForm').onsubmit({preventDefault(){}});
     if(!$('registrationReview').textContent.includes('Example3108'))throw Error('REVIEW_MISSING');
     await $('registrationSave').onclick();if(!saved)throw Error('NOT_SAVED');
     $('registrationCreate').click();
     if($('studentFirstName').value!=='Example'||$('studentDob').value!=='2017-08-31'||$('studentJoinDate').value!=='')throw Error('CREATE_PREFILL_WRONG');
     if(!$('registrationCreateNote').textContent.includes('actual join date'))throw Error('JOIN_DATE_NOT_EXPLICIT');
+    const worker=document.querySelector('meta[name=\"fpt-worker-base\"]').content;
+    await fetch(worker+'/api/v1/admin/students/create',{method:'POST',body:JSON.stringify({firstName:'Example',dateOfBirth:'2017-08-31'})});
+    for(let i=0;i<100&&!linked;i++)await new Promise(r=>setTimeout(r,10));
+    if(!linked)throw Error('AUTO_LINK_FAILED');
     return true;
   })()`);
   assert.equal(registerUi,true);

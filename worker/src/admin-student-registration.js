@@ -3,7 +3,7 @@ import {adminSessionAuthorised,allowedOrigin,json} from './admin-portal-login-lo
 const PREFIX='/api/v1/admin/registrations/';
 const clean=v=>String(v??'').trim();
 const fields={firstName:60,lastName:100,dateOfBirth:10,parentName:160,parentGreeting:80,parentEmail:254,relationship:60,mobile:40,address:1000,school:160,schoolYear:30,english:10,maths:10,registrationDate:10,notes:4000};
-export function proposedId(firstName,dob){return clean(firstName).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_-]+/g,'').slice(0,36)+dob.slice(8,10)+dob.slice(5,7);}
+export function proposedId(firstName,dob){return (clean(firstName).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_-]+/g,'')+dob.slice(8,10)+dob.slice(5,7)).slice(0,40);}
 function validDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&new Date(s+'T12:00:00Z').toISOString().slice(0,10)===s;}
 export function normaliseRegistration(input,existing={}){
  const out={...existing};
