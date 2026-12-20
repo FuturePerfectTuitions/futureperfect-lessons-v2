@@ -69,6 +69,7 @@ jq -c '[.result.bindings[]|select((.type//"")|test("secret";"i"))|.name]|sort' /
   printf 'name = "%s"\n' "$WORKER_NAME"
   printf 'main = "%s"\n' "$WORKER_ENTRYPOINT"
   printf 'compatibility_date = "2026-08-20"\nkeep_vars = true\nworkers_dev = true\n\n[vars]\n'
+  printf 'CSV_SUBJECT_ENROLMENT_ENABLE = "true"\n'
   printf 'ENVIRONMENT = "%s"\n' "$(plain ENVIRONMENT)"
   printf 'ALLOWED_ORIGINS = "%s"\n' "$(plain ALLOWED_ORIGINS)"
   printf 'DEV_LOGIN_ALLOWLIST = "%s"\n' "$(plain DEV_LOGIN_ALLOWLIST)"
@@ -99,3 +100,4 @@ jq -e '.result.bindings[] | select(.name=="EMAIL")' /tmp/fpt-worker-settings-aft
 jq -e --arg expected "$READ_MODELS" '.result.bindings[] | select(.name=="READ_MODELS_KV" and .type=="kv_namespace" and .namespace_id==$expected)' /tmp/fpt-worker-settings-after.json >/dev/null
 jq -e '.result.bindings[] | select(.name=="PARENT_EMAIL_TEST_TO" and .type=="plain_text" and .text=="")' /tmp/fpt-worker-settings-after.json >/dev/null
 echo 'PRODUCTION_BINDINGS_PRESERVED_PARENT_EMAIL_LIVE_ONLY'
+

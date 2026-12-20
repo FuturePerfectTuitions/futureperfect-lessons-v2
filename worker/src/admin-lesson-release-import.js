@@ -1,3 +1,4 @@
+import { enabled as enrolmentEnabled, planSubjectEnrolment, subjectEnrolmentStatements, verifySubjectEnrolment } from './admin-csv-subject-enrolment.js';
 // deployment-coupling: y6-sats-direct-release-v1
 const LOGIN_PATH = '/api/v1/admin/lesson-releases/login';
 const PREVIEW_PATH = '/api/v1/admin/lesson-releases/preview';
@@ -225,7 +226,10 @@ async function validatePortalState(env, item, resolvedLesson = null) {
     return { error:'PRELESSON_ONLINE_BATCH_REQUIRED', message:'PreLesson-only access requires an Online batch.' };
   }
 
-  return { student, lesson, subject };
+  const validation = { student, lesson, subject };
+  const enrolment = await planSubjectEnrolment(env, item, validation);
+  if (enrolment?.error) return enrolment;
+  return { ...validation, enrolment };
 }
 
 async function existingAccess(env, item) {
@@ -243,6 +247,7 @@ async function previewRows(env, rows) {
   const resolveLesson = createLessonResolver(env);
   const results = [];
   const seen = new Set();
+  const seenBatches = new Map();
 
   for (const sourceItem of normalized) {
     const shape = shapeError(sourceItem);
@@ -271,10 +276,15 @@ async function previewRows(env, rows) {
     const item = { ...sourceItem, lessonId:resolved.lessonId };
     const key = `${item.portalUserIdNorm}|${item.lessonId}|${item.releaseType}`;
     if (seen.has(key)) {
+      if (enrolmentEnabled(env) && seenBatches.get(key) !== clean(item.batchKey).toUpperCase()) {
+        results.push({...item, ok:false, action:'CSV_DUPLICATE_BATCH_CONFLICT', message:'The same student and lesson have different batch codes. Correct the CSV before importing.'});
+        continue;
+      }
       results.push({ ...item, ok:true, action:'SKIP_DUPLICATE', message:'Duplicate CSV row; no second action will be applied.' });
       continue;
     }
     seen.add(key);
+    seenBatches.set(key, clean(item.batchKey).toUpperCase());
 
     const validation = await validatePortalState(env, item, resolved.lesson);
     if (validation.error) {
@@ -299,9 +309,23 @@ async function previewRows(env, rows) {
       message = 'PreLesson-only access already exists; import is idempotent.';
     }
 
-    results.push({ ...item, ok:true, action, message });
+    const enrolment = validation.enrolment;
+    if (enrolment?.action === 'ADD_SUBJECT') message += ` New ${enrolment.subject === 'maths' ? 'Maths' : 'English'} enrolment (${enrolment.batchKey}) will also be added.`;
+    results.push({ ...item, ok:true, action, message, ...(enrolment ? {enrolment} : {}) });
   }
 
+  const additions = new Map();
+  for (const result of results) {
+    if (result.enrolment?.action !== 'ADD_SUBJECT') continue;
+    const key = `${result.portalUserIdNorm}|${result.enrolment.subject}`;
+    const prior = additions.get(key);
+    if (prior && prior !== result.enrolment.batchKey) {
+      result.ok = false;
+      result.action = 'CSV_MULTIPLE_NEW_SUBJECT_BATCHES';
+      result.message = 'Two batches were supplied for the same new subject. Choose the intended batch before importing.';
+    }
+    additions.set(key, result.enrolment.batchKey);
+  }
   return results;
 }
 
@@ -314,8 +338,9 @@ function applyCandidates(results) {
 async function grantPrelesson(env, item, validation) {
   const access = await existingAccess(env, item);
   if (access.full) {
-    await env.DB.prepare(`DELETE FROM online_prelesson_entitlements WHERE portal_user_id_norm = ? AND lesson_id = ?`)
-      .bind(item.portalUserIdNorm, item.lessonId).run();
+    await env.DB.batch([...subjectEnrolmentStatements(env, item, validation.enrolment),
+      env.DB.prepare(`DELETE FROM online_prelesson_entitlements WHERE portal_user_id_norm = ? AND lesson_id = ?`)
+      .bind(item.portalUserIdNorm, item.lessonId)]);
     return { ok:true, status:'ALREADY_FULL', accessMode:'full' };
   }
 
@@ -346,7 +371,7 @@ async function grantPrelesson(env, item, validation) {
     now
   );
 
-  await env.DB.batch([clearExisting, insert]);
+  await env.DB.batch([...subjectEnrolmentStatements(env, item, validation.enrolment), clearExisting, insert]);
   return { ok:true, status:access.pre ? 'CONFIRMED' : 'CREATED', accessMode:'prelesson' };
 }
 
@@ -355,7 +380,7 @@ async function grantFull(env, item, validation) {
   const now = new Date().toISOString();
   const firstVrAccess = validation.subject === 'english' &&
     elevenPlusBatch(item.batchKey) &&
-    validation.student?.vrEligible === true ? 1 : 0;
+    (validation.student?.vrEligible === true || validation.enrolment?.vrEligible === true) ? 1 : 0;
 
   const entitlement = env.DB.prepare(
     `INSERT INTO lesson_entitlements (
@@ -388,7 +413,7 @@ async function grantFull(env, item, validation) {
     `DELETE FROM online_prelesson_entitlements WHERE portal_user_id_norm = ? AND lesson_id = ?`
   ).bind(item.portalUserIdNorm, item.lessonId);
 
-  await env.DB.batch([entitlement, clearPrelesson]);
+  await env.DB.batch([...subjectEnrolmentStatements(env, item, validation.enrolment), entitlement, clearPrelesson]);
   return { ok:true, status:access.full ? 'CONFIRMED' : 'CREATED', accessMode:'full' };
 }
 
@@ -402,7 +427,8 @@ async function applyItem(env, item) {
     ? await grantPrelesson(env, item, validation)
     : await grantFull(env, item, validation);
 
-  return { ...item, ...result, releaseType:item.releaseType };
+  const enrolment = await verifySubjectEnrolment(env, item, validation.enrolment);
+  return { ...item, ...result, ...enrolment, releaseType:item.releaseType };
 }
 
 function bytesToBase64Url(bytes) {
@@ -552,7 +578,12 @@ async function handleConfirm(request, env) {
   const candidates = applyCandidates(preview);
   const results = [];
   for (const item of candidates) {
-    results.push(await applyItem(env, item));
+    try {
+      results.push(await applyItem(env, item));
+    } catch {
+      results.push({...item, ok:false, status:'CSV_IMPORT_RETRY_REQUIRED',
+        message:'The lesson/enrolment update could not be verified. Retry the same import; repeated imports do not duplicate enrolment.'});
+    }
   }
 
   return json({
