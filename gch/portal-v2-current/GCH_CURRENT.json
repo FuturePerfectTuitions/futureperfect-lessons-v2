@@ -124,6 +124,10 @@
     "vrMasteryHiddenOverride": {
       "path": "gch/portal-v2-current/GCH_OVERRIDE_2026-12-15_VR_MASTERY_HIDDEN.json",
       "role": "VR-only launch authority and current live Student Worker lineage; active Y5 English 11+ only, preserve all existing contracts."
+    },
+    "studentRegistration": {
+      "path": "gch/portal-v2-current/GCH_OVERRIDE_2026-12-20_STUDENT_REGISTRATION.json",
+      "role": "All-year private student registration import, search, reviewed portal linking and SPARK contact source"
     }
   },
   "restartInstruction": "Read the complete authority set above before diagnosing or changing Portal/Admin behaviour. Freshly prove current main, live route, deployed Worker composition, bindings and data-store ownership. Preserve every shared Worker capability. Production recovery is FORWARD-ONLY: never revert, restore an older Worker, use wrangler rollback, or deploy an older entrypoint to recover one feature. If current-state preservation cannot be proved, fail closed and diagnose before mutation. Update this manifest and the applicable authority file in the same coherent change whenever authority or workflow behaviour changes. Treat 226.futureperfect.education as a separate public marketing surface: preserve its isolated Worker/custom domain, no-login/no-data-binding topology and no-autoplay contract unless the owner explicitly changes them. For L3/Year6 stream-specific lesson incidents, also read the 2026-10-07 L3 prepared-consistency override before any mutation. Treat 11plus.futureperfect.education as a separate public marketing surface: preserve its isolated Worker/custom domain, no-login/no-data-binding topology and no-autoplay contract unless the owner explicitly changes them.",
@@ -1158,7 +1162,7 @@
     "finalReadback": 49565122791
   },
   "studentRegistration": {
-    "status": "BACKEND_LIVE_VERIFIED_FRONTEND_RELEASE_PENDING",
+    "status": "LIVE_VERIFIED",
     "authority": "gch/portal-v2-current/GCH_OVERRIDE_2026-12-20_STUDENT_REGISTRATION.json",
     "scope": "All years and subjects; private D1 register; optional verified portal link; SPARK consumes registered contacts for eligible Year4/5 11plus."
   }

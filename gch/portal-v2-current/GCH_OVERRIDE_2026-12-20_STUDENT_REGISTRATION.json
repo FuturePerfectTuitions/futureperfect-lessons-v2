@@ -1,7 +1,7 @@
 {
   "schema": "fpt.portal.gch.student-registration.v1",
   "date": "2026-12-20",
-  "status": "BACKEND_LIVE_VERIFIED_FRONTEND_RELEASE_PENDING",
+  "status": "LIVE_VERIFIED",
   "scope": "All student years and subjects",
   "privateStore": "Portal D1 student_registrations; no populated workbook, personal data or credentials in Git",
   "workflow": [
@@ -27,6 +27,9 @@
     "sparkReleaseRun": 50626928716,
     "sparkPreview": "PASS_8_REPORTS_4_YEAR4_ZERO_EMAIL",
     "parentDelivery": "Existing email transport retained; no live parent send performed during deployment",
-    "frontend": "PENDING_PUBLIC_EXACT_READBACK"
+    "frontend": "PASS_EXACT_PUBLIC_HTML_AND_ASSET_READBACK",
+    "frontendRun": 50627187823,
+    "realStudentRegistrationsImported": 0,
+    "authenticatedLiveFormSave": "Not performed; signed API and SQLite behavior tested with synthetic records; actual owner upload still required"
   }
 }

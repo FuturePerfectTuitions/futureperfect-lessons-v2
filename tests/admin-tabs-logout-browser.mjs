@@ -3,9 +3,10 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 
 const root=process.cwd();
+execFileSync('python3',['tests/make-registration-fixture.py']);
 const profile=await fs.mkdtemp(path.join(os.tmpdir(),'fpt-admin-browser-'));
 const server=http.createServer(async(req,res)=>{
   try {
