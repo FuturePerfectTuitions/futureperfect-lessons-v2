@@ -400,7 +400,7 @@
     ]
   },
   "latestYear6ChronologicalFrontendFix": {
-    "name": "Live V2 Year 6 chronological ordering — exact September architecture on the real Browser Worker serving path",
+    "name": "Live V2 Year 6 chronological ordering \u2014 exact September architecture on the real Browser Worker serving path",
     "date": "2026-10-04",
     "status": "LIVE_DEPLOYED_PUBLIC_ASSETS_VERIFIED_PENDING_OWNER_BROWSER_ACCEPTANCE",
     "rootCause": "The live hostname is intercepted by Cloudflare route lessons.futureperfect.education/* -> fpt-portal-v2-rebuild-browser-prod. Earlier GitHub Pages-only changes were therefore not live production deployments.",
@@ -512,7 +512,7 @@
       "title": "Preparing for the 11+",
       "eyebrow": "Inside our 11+ preparation",
       "description": "See why our approach to the 11+ is different.",
-      "supportingCopy": "Small batches, personal attention and purposeful practice — designed to spot gaps early, keep learning secure and prepare children to think even in the face of unknown and unfamiliar questions in the 11+ exams."
+      "supportingCopy": "Small batches, personal attention and purposeful practice \u2014 designed to spot gaps early, keep learning secure and prepare children to think even in the face of unknown and unfamiliar questions in the 11+ exams."
     }
   },
   "latestAdminImportFailureReporting": {
@@ -887,7 +887,7 @@
       "run": 37888685292,
       "result": "SUCCESS",
       "code": "Latest Admin read-model sync implementation and error codes LIVE",
-      "sourceChain": "Step11→Step10→Admin→v8 preserved",
+      "sourceChain": "Step11\u2192Step10\u2192Admin\u2192v8 preserved",
       "allBindingsUnchanged": true,
       "unauthorizedQuizAndImporter": "PASS",
       "noCsvReimport": true,
@@ -1158,7 +1158,7 @@
     "finalReadback": 49565122791
   },
   "studentRegistration": {
-    "status": "SOURCE_TESTING",
+    "status": "BACKEND_LIVE_VERIFIED_FRONTEND_RELEASE_PENDING",
     "authority": "gch/portal-v2-current/GCH_OVERRIDE_2026-12-20_STUDENT_REGISTRATION.json",
     "scope": "All years and subjects; private D1 register; optional verified portal link; SPARK consumes registered contacts for eligible Year4/5 11plus."
   }
