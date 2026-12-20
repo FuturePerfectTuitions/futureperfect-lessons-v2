@@ -33,7 +33,7 @@
     "authenticatedLiveFormSave": "Not performed; signed API and SQLite behavior tested with synthetic records; actual owner upload still required"
   },
   "csvSubjectEnrolment": {
-    "status": "DEPLOYED_FUNCTIONAL_REGRESSIONS_PASS_EXACT_READBACK_PENDING",
+    "status": "LIVE_VERIFIED",
     "ownerAuthority": "Go ahead: confirmed CSV identifies existing pupil and additional subject without a new form",
     "identity": "Existing normalized Portal UserId, never parent email",
     "source": "CSV Mode resolves batch_definitions and must agree with canonical lesson subject and CSV Subject",
@@ -46,6 +46,11 @@
     "releaseRun": 50628710052,
     "readOnlyBaselineRun": 50628216940,
     "regression": "PASS_NEW_SIGNED_SQL_PREPARED_AND_EXISTING_19_PRESERVATION_SUITES_PLUS_REGISTER_BROWSER",
-    "authenticatedRealStudentImport": "Not performed; synthetic integration tests and protected live routes verified"
+    "authenticatedRealStudentImport": "Not performed; synthetic integration tests and protected live routes verified",
+    "sourceCommit": "abc108f0bdf63fd785894c95ffac78208a6a6cff",
+    "workerVersion": "795e16db-4cb3-4954-9995-83ab932619f4",
+    "exactSourceReadbackRun": 50628885686,
+    "bindingVerification": "All original bindings unchanged; CSV_SUBJECT_ENROLMENT_ENABLE=true added",
+    "sparkRosterIntegration": "PASS actual Year4 and Year5 roster functions against synthetic SQLite before/after both subject transitions; Year5 private eligibility service represented by canonical-assignment test double"
   }
 }
