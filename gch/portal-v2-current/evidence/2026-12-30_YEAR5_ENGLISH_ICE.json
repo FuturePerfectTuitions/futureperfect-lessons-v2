@@ -1,0 +1,148 @@
+{
+  "schema": "fpt.portal.evidence.year5-english-ice.v1",
+  "date": "2026-12-30",
+  "surface": "Public Student frontend and lesson materials",
+  "scope": "Independent English Y5T1E01 and Y5T1E02 ICE sheets and answers, self-contained lesson descriptions, homework and homework answers including Y5T2E17. The 11+ extension remains restricted.",
+  "authority": {
+    "date": "2026-12-30",
+    "status": "PUBLIC_ASSETS_AND_PREPARED_LESSONS_VERIFIED",
+    "scope": "Explicit ICE and Answer Pack ICE PDF presentation only. No eligibility, early-access, password, VR, quiz, or student data changes.",
+    "evidence": "gch/portal-v2-current/evidence/2026-12-30_YEAR5_ENGLISH_ICE.json",
+    "browserSource": "FuturePerfectTuitions/futureperfect-lessons-test",
+    "activeSourceCommit": "0daa785ebb597c675e6384328b7bf53202a8b08b",
+    "acceptedBaseCommit": "e0ab51e7200bd08a654e74061b0e3c44b5fb94d6",
+    "preservation": "Preserve this deployed descendant, including the Year 4, VR Mastery and Maths additions. A fresh deployment must check the public bundle before assuming any older pinned source is active.",
+    "expectedDisplay": "Display explicitly named In-Class Exercise sheets under During the lesson and preserve protected answer opening. Resource grouping is display only, after the Student API has filtered access. Keep unrelated PreLesson and VR presentation intact."
+  },
+  "releases": [
+    {
+      "id": "Y5E2",
+      "pdfHashes": 4,
+      "protected": 2,
+      "ice": 1,
+      "preLessonAndVRUnchanged": true,
+      "videoUnchanged": true,
+      "preparedVersion": "ice-y5-52811361209-1-51f9ee5deb9978e9ba",
+      "canonicalHash": "dd2ea189e2dafa0070da2ed5dfb3533787a841173e828ae886304636d628b48c",
+      "currentHash": "51f9ee5deb9978e9bac98636b31932e2e1ed1804e1d810d5c41018054b600b25",
+      "documents": [
+        {
+          "name": "Homework Y5T1E01 Settings Homework.pdf",
+          "sha256": "55b4bef31eab11ebd0929171b330bba7488f7ac5b3b0e47bc87b6e519dfba579"
+        },
+        {
+          "name": "Answer Pack Homework Y5T1E01 Settings.pdf",
+          "sha256": "c5b789ec65c690652d9d44f5a9106f89c681824336635fcbc34e27eeb9cff5fd"
+        },
+        {
+          "name": "ICE Y5T1E01 Settings.pdf",
+          "sha256": "ebb5a60fbfaf86c7ee0b9d8ddcab02b41e5982abec6d01819c67069eeac76e1c"
+        },
+        {
+          "name": "Answer Pack ICE Y5T1E01 Settings.pdf",
+          "sha256": "7913287290bb85fd55441afcc0df5351a78c2dacb44b09c963664a37bd45a2d0"
+        }
+      ],
+      "descriptionSha256": "c555a42016bd823f9a39298095176b4f51636a4b4d0e3d1164330de40efea268",
+      "views": [
+        "Y5T1E01",
+        "Y5T1EE01"
+      ]
+    },
+    {
+      "id": "Y5E3",
+      "pdfHashes": 6,
+      "protected": 3,
+      "ice": 1,
+      "preLessonAndVRUnchanged": true,
+      "videoUnchanged": true,
+      "preparedVersion": "ice-y5-52811361209-1-4db67b44bce93c5759",
+      "canonicalHash": "afb4937b67d6700b76931003c9accfe419909c46587d181b6883506dbd7fd30f",
+      "currentHash": "4db67b44bce93c575987a2215756c3577d9586c02eb1b066c324377888c6500b",
+      "documents": [
+        {
+          "name": "Homework Y5T1E02 Figures of Speech Homework.pdf",
+          "sha256": "0453ac0b540925979ae8f072a6095d3680ae19427cbe100f062c0923e42b2468"
+        },
+        {
+          "name": "Answer Pack Homework Y5T1E02 Figures of Speech.pdf",
+          "sha256": "25b2f03681bc87182c025f2073f8c57eb6963a5e23c56132e9821a2ba4967de0"
+        },
+        {
+          "name": "Homework Y5T1E02 Figures of Speech 11+ Homework.pdf",
+          "sha256": "159b289d78c11043889898c68cc05ec68f649b17ae15fb29076bb9f320773fe4"
+        },
+        {
+          "name": "Answer Pack Homework Y5T1E02 Figures of Speech 11+.pdf",
+          "sha256": "5c11632e7ba2568dd7a76fb49a083f5cc27d71dcd7570c68de6ece494818b784"
+        },
+        {
+          "name": "ICE Y5T1E02 Figures of Speech.pdf",
+          "sha256": "9fc1742a3827550ca86b2b8fadfdb533eec4cbe2cd6f5e1358f2b66a77d627be"
+        },
+        {
+          "name": "Answer Pack ICE Y5T1E02 Figures of Speech.pdf",
+          "sha256": "6fabbaa78074fd9ee5ed551fca2e771edcde945e8c8fd1e33e01f286dc07a857"
+        }
+      ],
+      "descriptionSha256": "4da5d49a113c882b6b4d4652ad802aad393ba0b7561e822cee349205c0c3dfc0",
+      "views": [
+        "Y5T1E02",
+        "Y5T1EE02"
+      ]
+    },
+    {
+      "id": "Y5E20",
+      "pdfHashes": 2,
+      "protected": 1,
+      "ice": 0,
+      "preLessonAndVRUnchanged": true,
+      "videoUnchanged": true,
+      "preparedVersion": "ice-y5-52811361209-1-e58e3dade96345e249",
+      "canonicalHash": "36e4ba38c4cc99f64fe092df602539ec6eb5dba179afd5a0d9d2c6886f76e8c5",
+      "currentHash": "e58e3dade96345e24908508471f9c4bfc23d497f192c0905223ea75309ef2e67",
+      "documents": [
+        {
+          "name": "Homework Y5T2E17 Modal Verbs Homework.pdf",
+          "sha256": "a73bff4d773fd931289380709e72eb1f94dcaedfe7a3e4c2a92e7726ea2ce051"
+        },
+        {
+          "name": "Answer Pack Homework Y5T2E17 Modal Verbs.pdf",
+          "sha256": "4ae971034d318ff38d4c6894c6fba98b48755f1f005c47c80f1f9224e8543fba"
+        }
+      ],
+      "views": [
+        "Y5T2E17",
+        "Y5T2EE17"
+      ]
+    }
+  ],
+  "frontend": {
+    "browserWorkerVersion": "024e349e-1d67-4cab-861f-e3da63d788c2",
+    "studentWorkerVersion": "36ac9fc0-761d-4f1e-8bc1-69f8a8324391",
+    "coreBundle": "portal-B-N5NUac.js",
+    "coreSha256": "a71119e0dfca2cb57d20b95a9870fc4683b8c93bcf94bba39b58429d1b87777f",
+    "browserRuntimeAndBindingsUnchanged": true,
+    "desktopAndMobileTestsPassed": 42
+  },
+  "production": {
+    "oldObjectsRetained": true,
+    "studentDataAccessed": false,
+    "entitlementsChanged": false,
+    "gatedAnswers": 6,
+    "anonymousLessonViewsBlocked": 6,
+    "nonTargetCatalogueUnchanged": true,
+    "videoUrlsChanged": false,
+    "writeJobsRetired": true
+  },
+  "evidenceBoundary": "The current public frontend bundle was checked with filtered lesson metadata and simulated sessions on desktop and mobile. Signed-out lesson routes were checked against the public service. No pupil login, password submission, or video playback was used in this release.",
+  "runs": {
+    "readOnlyPreflight": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52810626114",
+    "frontend": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52810767585",
+    "dataRehearsal": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52811235559",
+    "dataRelease": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52811361209",
+    "retiredContentJob": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52811622311",
+    "retiredInterfaceJob": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52811622175",
+    "independentVerification": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52811826368"
+  }
+}
