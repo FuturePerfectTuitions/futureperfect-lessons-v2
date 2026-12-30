@@ -136,6 +136,7 @@
     "prohibited": "Do not say a video is live merely because LESSONS_KV changed or a GitHub workflow succeeded without prepared readback."
   },
   "genericExecutionWorkflow": {
+    "protectedRequest": "For unlisted lessons use screenPalUrlEncrypted instead of screenPalUrl. Encrypt the exact approved content URL with RSA-OAEP SHA-256 and .github/secure-transfer/l3t1m02/public.pem, then base64 encode the ciphertext. The generic workflow masks video IDs and verifies optional expectedLessonId, expectedDisplayIds and expectedPdfNames. Prepared PDF records must stay unchanged.",
     "status": "ACTIVE_PRODUCTION",
     "workflow": ".github/workflows/ops-replace-lesson-video-generic.yml",
     "requestFile": ".github/ops-replace-lesson-video-request.json",

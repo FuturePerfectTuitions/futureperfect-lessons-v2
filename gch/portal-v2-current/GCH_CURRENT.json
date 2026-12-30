@@ -1060,6 +1060,7 @@
     "verificationBoundary": "The final successful Admin result is confirmed by the owner, not by a supplied screenshot or access to the authenticated Admin response. Independent verification covers the deployed backend and all five existing prepared releases."
   },
   "videoReplacementExecution": {
+    "protectedRequest": "For unlisted lessons use screenPalUrlEncrypted instead of screenPalUrl. Encrypt the exact approved content URL with RSA-OAEP SHA-256 and .github/secure-transfer/l3t1m02/public.pem, then base64 encode the ciphertext. The generic workflow masks video IDs and verifies optional expectedLessonId, expectedDisplayIds and expectedPdfNames. Prepared PDF records must stay unchanged.",
     "status": "ACTIVE_PRODUCTION",
     "authority": "gch/portal-v2-current/GCH_OVERRIDE_2026-09-30_VIDEO_UPDATE_PLAYBOOK.json",
     "workflow": ".github/workflows/ops-replace-lesson-video-generic.yml",

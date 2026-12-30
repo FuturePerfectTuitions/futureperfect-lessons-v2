@@ -63,10 +63,26 @@ jobs:
           const displayId=clean(req.displayLessonId);
           const expectedSubject=norm(req.expectedSubject);
           const expectedTitle=clean(req.expectedTitle);
-          const url=clean(req.screenPalUrl);
+          // Existing requests may still supply a plain URL. Never persist an unlisted
+          // URL in the public repository or in the workflow log for protected inputs.
+          const protectedUrl=Object.hasOwn(req,'screenPalUrlEncrypted');
+          let url=clean(req.screenPalUrl);
+          if(protectedUrl){
+            if(url || !/^[A-Za-z0-9+/]+={0,2}$/.test(req.screenPalUrlEncrypted)) throw new Error('INVALID_PROTECTED_INPUT');
+            const {execFileSync}=await import('node:child_process');
+            const key=execFileSync('openssl', [
+              'enc','-d','-aes-256-cbc','-salt','-pbkdf2','-iter','200000',
+              '-in','.github/secure-transfer/l3t1m02/private.pem.enc','-pass','env:CLOUDFLARE_API_TOKEN'
+            ],{stdio:['ignore','pipe','ignore']});
+            try{
+              url=crypto.privateDecrypt({key,padding:crypto.constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},
+                Buffer.from(req.screenPalUrlEncrypted,'base64')).toString('utf8');
+            }finally{key.fill(0)}
+          }
           const m=url.match(/^https:\/\/screenpal\.com\/content\/video\/([A-Za-z0-9]+)\/?$/);
           if(!m) throw new Error('REQUEST_SCREENPAL_URL_INVALID');
           const target=m[1];
+          if(protectedUrl) console.log('::add-mask::'+target);
           let intent=clean(req.intent||'auto');
           const descriptionPolicy=clean(req.descriptionPolicy||'unchanged-no-source-supplied');
           const requestedDescription=String(req.newDescription??'');
@@ -285,11 +301,31 @@ jobs:
           const preparedPayload=preparedBefore.env.payload;
           if(clean(preparedPayload?.lessonId)!==lessonId) throw new Error('PREPARED_LESSON_ID_GUARD_FAILED');
 
+          if(req.expectedLessonId && lessonId!==req.expectedLessonId) throw new Error('UNEXPECTED_LESSON');
+          if(req.expectedDisplayIds){
+            if(stableStringify([...mappedViews].sort())!==stableStringify(Object.keys(req.expectedDisplayIds).sort())) throw new Error('UNEXPECTED_VIEW_SET');
+            for(const [view,id] of Object.entries(req.expectedDisplayIds)){
+              if(before.displayIds[view]!==id) throw new Error('UNEXPECTED_DISPLAY_ID');
+              const rows=(globalPayload?.catalogues?.[view]?.lessons||[]).filter(r=>clean(r?.lessonId)===lessonId);
+              if(rows.length!==1 || (rows[0].displayLessonId && rows[0].displayLessonId!==id)) throw new Error('UNEXPECTED_CATALOGUE_ROW');
+            }
+          }
+          function verifyPDFs(payload){
+            for(const fileName of req.expectedPdfNames||[]){
+              if(payload.resources?.filter(r=>r.displayName===fileName && r.objectKey)?.length!==1) throw new Error('EXPECTED_LESSON_PDF_NOT_FOUND');
+            }
+          }
+          verifyPDFs(preparedPayload);
           const canonicalVideoRows=videoObjects(before);
           const canonicalRefs=canonicalVideoRows.flatMap(([path,obj])=>screenPalIds(obj,path));
           const canonicalOldIds=[...new Set(canonicalRefs.map(x=>x.id).filter(Boolean))];
           const preparedRefs=screenPalIds(preparedPayload);
           const preparedOldIds=[...new Set(preparedRefs.map(x=>x.id).filter(Boolean))];
+          if(protectedUrl){
+            for(const id of new Set([...canonicalOldIds,...preparedOldIds])){
+              if(/^[A-Za-z0-9]+$/.test(id)) console.log('::add-mask::'+id);
+            }
+          }
           const canonicalAlreadyTarget=canonicalOldIds.length===1&&canonicalOldIds[0]===target;
           const preparedAlreadyTarget=preparedOldIds.length===1&&preparedOldIds[0]===target;
           if(canonicalOldIds.length>1) throw new Error(`CANONICAL_MULTIPLE_SCREENPAL_IDS:${canonicalOldIds.join(',')}`);
@@ -400,6 +436,7 @@ jobs:
             nextPrepared.videoVariants={normal:preparedVideo,elevenPlus:{...preparedVideo}};
           }
           if(updateDescription) nextPrepared.description=requestedDescription;
+          if(stableStringify(nextPrepared.resources)!==stableStringify(preparedPayload.resources)) throw new Error('UNEXPECTED_PREPARED_RESOURCE_CHANGE');
           const preparedAfterIds=[...new Set(screenPalIds(nextPrepared).map(x=>x.id).filter(Boolean))];
           if(!preparedAfterIds.includes(target)) throw new Error('PREPARED_TARGET_NOT_PRESENT_IN_NEXT_PAYLOAD');
           for(const old of preparedOldIds) if(old!==target&&preparedAfterIds.includes(old)) throw new Error(`PREPARED_OLD_ID_REMAINS_IN_NEXT_PAYLOAD:${old}`);
@@ -458,6 +495,12 @@ jobs:
             throw new Error('DESCRIPTION_CHANGED_WITHOUT_SOURCE');
           }
 
+          verifyPDFs(preparedAfter.env.payload);
+          if(stableStringify(preparedAfter.env.payload.resources)!==stableStringify(preparedPayload.resources)) throw new Error('PREPARED_RESOURCE_CHANGE');
+          if(req.expectedPdfNames) console.log('LESSON_RESOURCES_VERIFIED='+JSON.stringify({
+            unchanged:preparedAfter.env.payload.resources.length,expected: req.expectedPdfNames.length,
+            bothStreamsVerified:variantPolicy==='same-video-all',mappedViews
+          }));
           console.log('VIDEO_REPLACEMENT_VERIFIED=' + JSON.stringify({
             displayId,lessonId,title:canonicalAfter.title,viewId,target,
             canonicalOldId:canonicalOldIds[0]||null,
