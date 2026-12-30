@@ -1,4 +1,4 @@
-name: Display ICE resources separately from homework
+name: Retired one-time Year 5 ICE interface release
 
 on:
   push:
@@ -31,7 +31,7 @@ env:
 
 jobs:
   deploy:
-    if: github.run_attempt == 1
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

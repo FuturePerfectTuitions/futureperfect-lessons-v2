@@ -1,4 +1,4 @@
-name: Publish the independent ICE sheets and homework pairs
+name: Retired one-time Year 5 ICE content release
 on:
   push:
     branches: [ops/ice-y5-20261230]
@@ -10,15 +10,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check:
-    if: github.run_attempt == 1
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Publish the independent ICE sheets and homework pairs
+      - name: Retired one-time Year 5 ICE content release
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node ops/ice-y5/apply.mjs --publish
+        run: echo "Release completed and retired"
