@@ -1,0 +1,102 @@
+{
+  "schema": "fpt.portal.evidence.year5-english-release.v1",
+  "documentType": "PRODUCTION_CONTENT_RELEASE_EVIDENCE",
+  "date": "2026-12-30",
+  "scope": "Year 5 English lessons 01 and 02, standard and 11+ streams",
+  "authorityChange": false,
+  "lessons": [
+    {
+      "id": "Y5E2",
+      "standard": "Y5T1E01",
+      "elevenPlus": "Y5T1EE01",
+      "canonical": true,
+      "currentProjection": true,
+      "videoVariants": 2,
+      "descriptions": 2,
+      "oldReferencesRemoved": true,
+      "homeworkPairs": 2,
+      "protectedAnswers": 2,
+      "only11plusPairs": 0,
+      "vrUnchanged": true,
+      "fileHashes": 4,
+      "preparedVersion": "english-y5-01-02-52802641235-1-b9ed9b4908f9628b1f",
+      "descriptionSha256": "da61b046fe46b0f5b6c9ccfc4e5e4464ddbece0f0b5a97286b0f963132d3fa9c",
+      "documents": [
+        {
+          "name": "FPT-Y5T1E01-Settings-Homework.pdf",
+          "sha256": "55b4bef31eab11ebd0929171b330bba7488f7ac5b3b0e47bc87b6e519dfba579"
+        },
+        {
+          "name": "FPT-Y5T1E01-Settings-Answers.pdf",
+          "sha256": "c5b789ec65c690652d9d44f5a9106f89c681824336635fcbc34e27eeb9cff5fd"
+        },
+        {
+          "name": "FPT-Y5T1E01-Reading.pdf",
+          "sha256": "0d1ca1c8efb95c0b63f0f9a0533732714b3b6129f9b8b045c869469548d3cd76"
+        },
+        {
+          "name": "FPT-Y5T1E01-Reading-Answers.pdf",
+          "sha256": "71844048c799bf1a501233609771ab546e4610cdbf06bacfdf591e7d3f7ed6a6"
+        }
+      ]
+    },
+    {
+      "id": "Y5E3",
+      "standard": "Y5T1E02",
+      "elevenPlus": "Y5T1EE02",
+      "canonical": true,
+      "currentProjection": true,
+      "videoVariants": 2,
+      "descriptions": 2,
+      "oldReferencesRemoved": true,
+      "homeworkPairs": 2,
+      "protectedAnswers": 2,
+      "only11plusPairs": 1,
+      "vrUnchanged": true,
+      "fileHashes": 4,
+      "preparedVersion": "english-y5-01-02-52802641235-1-4fecfc8a4ae7c5af2a",
+      "descriptionSha256": "eb53c2232e60ab9784a0b6f228cd16e0182d7129ff8503a741e16137687d26fb",
+      "documents": [
+        {
+          "name": "FPT-Y5T1E02-Figures-Homework.pdf",
+          "sha256": "0453ac0b540925979ae8f072a6095d3680ae19427cbe100f062c0923e42b2468"
+        },
+        {
+          "name": "FPT-Y5T1E02-Figures-Answers.pdf",
+          "sha256": "25b2f03681bc87182c025f2073f8c57eb6963a5e23c56132e9821a2ba4967de0"
+        },
+        {
+          "name": "FPT-Y5T1E02-11Plus-Homework.pdf",
+          "sha256": "159b289d78c11043889898c68cc05ec68f649b17ae15fb29076bb9f320773fe4"
+        },
+        {
+          "name": "FPT-Y5T1E02-11Plus-Answers.pdf",
+          "sha256": "5c11632e7ba2568dd7a76fb49a083f5cc27d71dcd7570c68de6ece494818b784"
+        }
+      ]
+    }
+  ],
+  "source": {
+    "base": "cc740e0af9e4198c94d8e3f0d611a1b434a7d353",
+    "releaseCommit": "79c1eb19676cd3318a3a6e059aec6a4349fe72e6",
+    "verificationAndRetirementCommit": "61cd273e1789e2d798d538055965afaa430ba7bb"
+  },
+  "checks": {
+    "livePreflight": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52800654311",
+    "fileVerification": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52801209440",
+    "releaseRehearsal": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52801673958",
+    "frontendSource": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52802480543",
+    "release": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52802641235",
+    "independentReadback": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52802866617"
+  },
+  "controls": {
+    "oneTimeWorkflowRetired": true,
+    "originalObjectsRetained": true,
+    "entitlementsWritten": false,
+    "studentRecordsWritten": false,
+    "workersDeployed": false,
+    "viewerScopeChanged": false,
+    "videoUrlsPublishedToRepository": false
+  },
+  "verificationBoundary": "The release checked the current canonical and prepared lesson records, both catalogues and video variants, file digests, protection flags, display names and signed-out route behaviour. The independent readback compared the active lesson with the earlier version. No pupil session was used by either workflow."
+}
