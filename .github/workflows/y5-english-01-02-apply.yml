@@ -1,4 +1,4 @@
-name: Check paired Year 5 English release and access controls
+name: Publish and verify the first two Year 5 English lessons
 on:
   push:
     branches: [ops/y5-english-01-02-20261230]
@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
+    if: github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -20,4 +21,4 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node ops/y5-english-01-02/apply.mjs
+        run: node ops/y5-english-01-02/apply.mjs --publish
