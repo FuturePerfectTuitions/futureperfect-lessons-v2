@@ -1,0 +1,23 @@
+name: Check paired Year 5 English release and access controls
+on:
+  push:
+    branches: [ops/y5-english-01-02-20261230]
+    paths: [.github/workflows/y5-english-01-02-apply.yml, ops/y5-english-01-02/apply.mjs]
+permissions:
+  contents: read
+concurrency:
+  group: portal-video-replacement
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check both lesson releases together and verify every replacement
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node ops/y5-english-01-02/apply.mjs

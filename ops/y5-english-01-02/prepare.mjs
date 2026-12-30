@@ -144,3 +144,5 @@ for(const x of assets){
  x.exists=await download(x.replacement,x.hash,true);
 }
 console.log('CHECK '+JSON.stringify({lessons:plans.length,encryptedFiles:assets.length,oldObjectsVerified:assets.length,existingMatches:assets.filter(x=>x.exists).length,answerProtection:assets.filter(x=>x.slot==='answerPack').length,plusOnly:assets.filter(x=>x.extra).length,descriptions:4,videoVariants:4,unrelatedResourcesPreserved:8}));
+
+export {api,auth,guard,sha,stable,read,glob,plans,assets,lessons,models,specs,views,input,nextGlobal,resolve,encode,kv,download,objectUrl,snapshot};
