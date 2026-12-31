@@ -1,0 +1,33 @@
+name: Verify exact PDF downloads, protected responses and video destinations in both lesson streams
+on:
+  push:
+    branches: [ops/y5-english-05-06-20261231]
+    paths: [.github/workflows/y5-e56-delivery.yml]
+permissions:
+  contents: read
+concurrency:
+  group: portal-video-replacement
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    if: github.run_attempt == 1
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 650c7ef17cf4788c2821b3da240a911a88398a8c
+          path: pinned
+          persist-credentials: false
+          sparse-checkout: |
+            rebuild/student/src
+            rebuild/shared
+      - name: Verify exact PDF downloads, protected responses and video destinations in both lesson streams
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node ops/y5-english-05-06/load-files.mjs
