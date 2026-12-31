@@ -1,0 +1,103 @@
+{
+  "schema": "fpt.portal.evidence.year5-english-self-marking.v1",
+  "date": "2026-12-31",
+  "scope": "Year 5 English 02 only. Independent in-class work, immediate self-marking, guided explanations and aligned recording. Both English streams checked.",
+  "id": "Y5E3",
+  "views": [
+    "Y5T1E02",
+    "Y5T1EE02"
+  ],
+  "production": {
+    "canonicalRawSha256": "faa5cb940dcf2128b56e61264ec1a9210b4c3a3f41d977a5fa9b1bfb013ba24c",
+    "preparedSha256": "0f38e5d8918ed132b8dfd0462a061aeaebd0b75601f374ebc330a5d10074207c",
+    "globalSha256": "9d9ecdb09e19c7e98185ef4941f183309b88a22180e3604f4cd4c276441f9540",
+    "descriptionSha256": "c454600d34ab3404a3be02ba87c5d34dcee1a4dd3ad6968658a38d01133c131e",
+    "videoUpdatedBothViews": true,
+    "oldObjectsRetained": true,
+    "homeworkUnchanged": true,
+    "vrUnchanged": true,
+    "studentDataAccessed": false,
+    "entitlementsChanged": false,
+    "anonymousLessonStatus": [
+      401,
+      401
+    ],
+    "productionWorkerChanged": false,
+    "activeIceKeyRemoved": true,
+    "protectedHomeworkKeys": 2
+  },
+  "documents": [
+    {
+      "name": "Homework Y5T1E02 Figures of Speech Homework.pdf",
+      "sha256": "0453ac0b540925979ae8f072a6095d3680ae19427cbe100f062c0923e42b2468"
+    },
+    {
+      "name": "Answer Pack Homework Y5T1E02 Figures of Speech.pdf",
+      "sha256": "25b2f03681bc87182c025f2073f8c57eb6963a5e23c56132e9821a2ba4967de0"
+    },
+    {
+      "name": "Homework Y5T1E02 Figures of Speech 11+ Homework.pdf",
+      "sha256": "159b289d78c11043889898c68cc05ec68f649b17ae15fb29076bb9f320773fe4"
+    },
+    {
+      "name": "Answer Pack Homework Y5T1E02 Figures of Speech 11+.pdf",
+      "sha256": "5c11632e7ba2568dd7a76fb49a083f5cc27d71dcd7570c68de6ece494818b784"
+    },
+    {
+      "name": "ICE Y5T1E02 Figures of Speech.pdf",
+      "sha256": "dc339e77bbfd296498915365e01e180bec12f73c5868f9ccbb64167cbb8f94f2"
+    }
+  ],
+  "verification": {
+    "liveModels": "Checked both catalogue entries, canonical and prepared readings, five stored PDFs and both signed-out refusals.",
+    "isolated": "Deployed Student source using ephemeral test identities and in-memory delivery adapters for live PDF bytes and video redirects. Desktop Chrome and Pixel 7 used the active frontend bundle with synthetic responses.",
+    "studentSource": "650c7ef17cf4788c2821b3da240a911a88398a8c",
+    "publicAssetSha256": "a71119e0dfca2cb57d20b95a9870fc4683b8c93bcf94bba39b58429d1b87777f",
+    "studentVariants": 2,
+    "desktopMobileCases": 4,
+    "pdfResponses": 8,
+    "videoRedirects": 2,
+    "homeworkKeyChecks": [
+      "requires password",
+      "wrong password rejected",
+      "authorised test viewer returns inline PDF"
+    ],
+    "iceDisplay": "One downloadable pupil sheet under During the lesson, without a separate teacher key.",
+    "checks": [
+      "PASS Student runtime Y5T1E02 full=3 video=1, password prompts, invalid rejection, valid access, document delivery selection, optional VR and locked access",
+      "PASS Student runtime Y5T1EE02 full=5 video=1, password prompts, invalid rejection, valid access, document delivery selection, optional VR and locked access",
+      "PASS Both stream variants, response headers and full requested hashes.",
+      "PASS Desktop Chrome Y5T1E02 rows=3 separate homework, protected answers, no account used",
+      "PASS Desktop Chrome Y5T1EE02 rows=5 separate homework, protected answers, no account used",
+      "PASS Pixel 7 Y5T1E02 rows=3 separate homework, protected answers, no account used",
+      "PASS Pixel 7 Y5T1EE02 rows=5 separate homework, protected answers, no account used"
+    ],
+    "recording": {
+      "duration": "31:36",
+      "captions": 611,
+      "chapters": 46,
+      "pauseIntervals": 49,
+      "taskSlides": [
+        16,
+        24,
+        33,
+        44
+      ]
+    },
+    "selfMarkingTotal": 24,
+    "screenPal": "Both views use the same new unlisted video. Embedded playback, pause and resume passed in ScreenPal."
+  },
+  "runs": {
+    "inspect": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52971486548",
+    "rehearse": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52971716469",
+    "publish": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52988279588",
+    "verify": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52988378287",
+    "video": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52988458763",
+    "student": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52988566037"
+  },
+  "retirement": {
+    "publishTrigger": "437e320577f1d6ff47198a8c0a4478a6e61c7a00",
+    "otherStagingTriggers": "d8dfb3be37facef2a52bb5c2ba0a6745a00558e5",
+    "remainingStagingTriggers": 0
+  }
+}

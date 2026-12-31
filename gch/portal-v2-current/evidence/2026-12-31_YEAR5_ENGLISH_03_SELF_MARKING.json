@@ -1,0 +1,105 @@
+{
+  "schema": "fpt.portal.evidence.year5-english-self-marking.v1",
+  "date": "2026-12-31",
+  "scope": "Year 5 English 03 only. Independent in-class work, immediate self-marking, guided explanations and aligned recording. Both English streams checked.",
+  "id": "Y5E4",
+  "views": [
+    "Y5T1E03",
+    "Y5T1EE03"
+  ],
+  "production": {
+    "canonicalRawSha256": "ab62e9c54055fcdd866d20af8bb08f0fd4f43da2f884ec73f590148b99ca91db",
+    "preparedSha256": "b742563f5e468a517a8adebeb2f0375f56e2438667e6a92d7ff7a22cdb9adef7",
+    "globalSha256": "439670830f61477538ba87b7a0d75ddd4e2713b7bd76f87fc314f64b105846f9",
+    "descriptionSha256": "84b59df533f402be82da0ab3a1baea78551fe761f9817960a2179a9962940f48",
+    "videoUpdatedBothViews": true,
+    "oldObjectsRetained": true,
+    "homeworkUnchanged": true,
+    "vrUnchanged": true,
+    "studentDataAccessed": false,
+    "entitlementsChanged": false,
+    "anonymousLessonStatus": [
+      401,
+      401
+    ],
+    "productionWorkerChanged": false,
+    "activeIceKeyRemoved": true,
+    "protectedHomeworkKeys": 2
+  },
+  "documents": [
+    {
+      "name": "Homework Y5T1E03 Non-chronological Reports Homework.pdf",
+      "sha256": "0271dd8c7184624a8cfc904cf89984efad2c3b5fff71b6741da829ca26ad498f"
+    },
+    {
+      "name": "Answer Pack Homework Y5T1E03 Non-chronological Reports.pdf",
+      "sha256": "65c8a805438187087477806a6e3f9ff94dbe170ce356e5d8ddd468d1a2d60011"
+    },
+    {
+      "name": "Homework Y5T1E03 Non-chronological Reports 11+ Homework.pdf",
+      "sha256": "5eee46ca69cad694668865a04ffbf0d54e52a7383977a10994e6829326e1e8a5"
+    },
+    {
+      "name": "Answer Pack Homework Y5T1E03 Non-chronological Reports 11+.pdf",
+      "sha256": "1d0226a526c494fa049054ed70a92082236ab3ef94dd9c9cb1cae1aa0a2ec1f0"
+    },
+    {
+      "name": "ICE Y5T1E03 Non-chronological Reports.pdf",
+      "sha256": "512912976f90b21abb7affe244ecf1f03661646a9ea2134f964993c70a55e1b4"
+    }
+  ],
+  "verification": {
+    "liveModels": "Checked both catalogue entries, canonical and prepared readings, five stored PDFs and both signed-out refusals.",
+    "isolated": "Deployed Student source using ephemeral test identities and in-memory delivery adapters for live PDF bytes and video redirects. Desktop Chrome and Pixel 7 used the active frontend bundle with synthetic responses.",
+    "studentSource": "650c7ef17cf4788c2821b3da240a911a88398a8c",
+    "publicAssetSha256": "a71119e0dfca2cb57d20b95a9870fc4683b8c93bcf94bba39b58429d1b87777f",
+    "studentVariants": 2,
+    "desktopMobileCases": 4,
+    "pdfResponses": 8,
+    "videoRedirects": 2,
+    "homeworkKeyChecks": [
+      "requires password",
+      "wrong password rejected",
+      "authorised test viewer returns inline PDF"
+    ],
+    "iceDisplay": "One downloadable pupil sheet under During the lesson, without a separate teacher key.",
+    "checks": [
+      "PASS Student runtime Y5T1E03 full=3 video=1, password prompts, invalid rejection, valid access, document delivery selection, optional VR and locked access",
+      "PASS Student runtime Y5T1EE03 full=5 video=1, password prompts, invalid rejection, valid access, document delivery selection, optional VR and locked access",
+      "PASS Both stream variants, response headers and full requested hashes.",
+      "PASS Desktop Chrome Y5T1E03 rows=3 separate homework, protected answers, no account used",
+      "PASS Desktop Chrome Y5T1EE03 rows=5 separate homework, protected answers, no account used",
+      "PASS Pixel 7 Y5T1E03 rows=3 separate homework, protected answers, no account used",
+      "PASS Pixel 7 Y5T1EE03 rows=5 separate homework, protected answers, no account used"
+    ],
+    "recording": {
+      "duration": "23:11",
+      "captions": 403,
+      "chapters": 36,
+      "pauseIntervals": 31,
+      "taskSlides": [
+        11,
+        18,
+        26,
+        33
+      ]
+    },
+    "selfMarkingTotal": 24,
+    "screenPal": "Both views use the same new unlisted video. Embedded playback, pause and resume passed in ScreenPal."
+  },
+  "runs": {
+    "inspect": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52974982121",
+    "rehearse": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52975160940",
+    "refresh": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52988762358",
+    "recheck": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52988880308",
+    "publish": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52988979428",
+    "verify": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52989059660",
+    "video": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52989128716",
+    "student": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52989201687"
+  },
+  "retirement": {
+    "publishTrigger": "1954baceb0224f4ddb73f12433aabbd5afd5c767",
+    "otherStagingTriggers": "169ffc382cfde2b3cbc52ea74d6fffeac2e8591d",
+    "remainingStagingTriggers": 0
+  }
+}
