@@ -1,0 +1,41 @@
+name: Year 5 English 02 ICE student
+on:
+  push:
+    branches: [ops/y5-ice-02-v2]
+    paths: [.github/workflows/y5-ice-02-student.yml]
+permissions:
+  contents: read
+concurrency:
+  group: portal-video-replacement
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1 && github.repository == 'FuturePerfectTuitions/futureperfect-lessons-v2'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/checkout@v4
+        with:
+          ref: 650c7ef17cf4788c2821b3da240a911a88398a8c
+          path: pinned
+          persist-credentials: false
+          sparse-checkout: |
+            rebuild/student/src
+            rebuild/shared
+      - name: student verified in-class resources for Y5T1E02
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node ops/y5-ice/postcheck.mjs student 02
+      - name: Check isolated mobile and desktop navigation against the current production bundle
+        working-directory: ops/y5-ice
+        run: |
+          npm install --no-audit --no-fund --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node render-check.mjs
