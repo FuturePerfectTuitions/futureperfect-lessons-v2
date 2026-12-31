@@ -416,5 +416,16 @@
       "iv": "LSfJ3/8bjXuoVr3z",
       "tag": "ZeY1cXZ5fvoeGwGcQpVd4A=="
     }
-  ]
+  ],
+  "expected": {
+    "canonical": "2f7b26033a42040e87fd3b89bb7db77fa9ec1b42515c91cf80d336bbcaa60577",
+    "prepared": "ed28c854b68a34d1c1cca6c3679513371afaa4945868dcf43220607a48f64427",
+    "files": "f01965c1c142c8b8dec86f5562ea94e3cc50b604ddcca32acea064c42bd5f64c",
+    "resources": "779dc07dbb83b2a2b4df2f58962b52491776e6554fa88e9285d1c5b2830c94c4",
+    "resourceCount": 10,
+    "oldFiles": "ddc3058e100a3dd890086be3f09b922b50932565a63987cc3303102aa811d914"
+  },
+  "proof": "7d716fda7487a01da23c80a16db8edeb546503288d239053b3452219fdb75362",
+  "releaseProof": "0dc4182946888db0a1d2896de764bba92fb09e26737ff60ed292160125c06d8c",
+  "verifiedVideo": "c3d3e1b566409466770af3f8f8b04b1d8a494e26fe9f117dbe8ad02c736a8b64"
 }
