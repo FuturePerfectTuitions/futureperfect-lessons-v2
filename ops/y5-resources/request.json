@@ -1,0 +1,420 @@
+{
+  "spec": {
+    "codes": [
+      "Y5T1E07",
+      "Y5T1EE07"
+    ],
+    "driveTopic": "Compare and Contrast Text",
+    "id": "Y5E10",
+    "title": "Compare and Contrast Text"
+  },
+  "before": {
+    "code": "Y5T1E07",
+    "codes": [
+      "Y5T1E07",
+      "Y5T1EE07"
+    ],
+    "id": "Y5E10",
+    "title": "Compare and Contrast Text",
+    "viewIds": [
+      "english-year5",
+      "english-year5-11plus"
+    ],
+    "canonical": "800214231c073c955a62bf07995edeb547379906f7e75c735cc2279b1d8b40b1",
+    "prepared": "c39bbdc638ebe59fe40fd8d00e4bc4d1e75655775bd41c355c7a55c2b1748209",
+    "global": "114e9c2ec9a0c2f6a670f5c45977ffc63e2051a56c2ff1f703d6e3e2781a29ac",
+    "lessonPointer": "0eeca999ac3d45d0472fb6ba6359a6308edfde4f34ba3d06e7b522e510719bdb",
+    "globalPointer": "e5cb2658b301e833bbc96e528843da20d502c548e291278f2c7c325a17d8e128",
+    "surface": "548530f007364a434bd554b2ac079b676808403dca0897d174cb1f315288aa9f",
+    "vr": "846ab7b1421410faecb8b5f7f89b6129c8fd57bc513569739118cb94966242fc",
+    "video": "2cc0805ac84ea12a9c9b676bcf5eb8584dd39e540a3ace0f6ab5484f9bb554f4",
+    "layout": {
+      "core": [
+        "homeworks",
+        "otherResources",
+        "preLessonSheets",
+        "video"
+      ],
+      "phase11": [
+        "core",
+        "elevenPlus",
+        "vr"
+      ],
+      "elevenPlus": [
+        "cumulativeHomeworks",
+        "homeworks",
+        "preLessonPairs",
+        "supplementaryAnswers"
+      ],
+      "corePairs": [
+        {
+          "fields": [
+            "answerPack",
+            "homework",
+            "pairId"
+          ],
+          "pairId": "Y5E10-hw-01"
+        }
+      ],
+      "plusPairs": [
+        {
+          "fields": [
+            "answerPack",
+            "homework"
+          ],
+          "pairId": null
+        }
+      ],
+      "nonFile": [],
+      "resourceCount": 9,
+      "totalRows": 8,
+      "vrRows": 4
+    },
+    "files": [
+      {
+        "canonical": [
+          {
+            "at": "core.homeworks.0.homework",
+            "fields": [
+              "displayName",
+              "r2Key"
+            ],
+            "name": "Y5T1E07 Homework Compare and Contrast Text.pdf"
+          }
+        ],
+        "rows": [
+          {
+            "index": 0,
+            "name": "Y5T1E07 Homework Compare and Contrast Text.pdf",
+            "type": "homework",
+            "protected": null,
+            "group": "core-homework",
+            "scopes": null,
+            "fields": [
+              "displayName",
+              "objectKey",
+              "presentationGroup",
+              "type"
+            ]
+          }
+        ],
+        "keyHash": "e654c1812de2069b65231aa09833f1bc2bc61195251fd62508986cfdf9187b70",
+        "sha256": "ae6553adb225ed4515bd582e024dae7ed9790418e6224e9a429cfdb4a6207387",
+        "size": 836504,
+        "pdf": true
+      },
+      {
+        "canonical": [
+          {
+            "at": "core.homeworks.0.answerPack",
+            "fields": [
+              "displayName",
+              "r2Key"
+            ],
+            "name": "Y5T1E07 Answer Pack Homework Compare and Contrast Text.pdf"
+          }
+        ],
+        "rows": [
+          {
+            "index": 1,
+            "name": "Y5T1E07 Answer Pack Homework Compare and Contrast Text.pdf",
+            "type": "answer-pack",
+            "protected": true,
+            "group": "core-homework",
+            "scopes": null,
+            "fields": [
+              "displayName",
+              "objectKey",
+              "presentationGroup",
+              "protected",
+              "type"
+            ]
+          }
+        ],
+        "keyHash": "d24a84f7c35bbbcf0eff3252b7d5b276490eacd003c98b6514ae509e7ff1e038",
+        "sha256": "bf8426d8d945ed2f391c89016e36bea28a977d84580d44dcb5e49f768e8a1f1e",
+        "size": 16547,
+        "pdf": true
+      },
+      {
+        "canonical": [
+          {
+            "at": "phase11Resources.elevenPlus.homeworks.0.homework",
+            "fields": [
+              "displayName",
+              "r2Key"
+            ],
+            "name": "Y5T1E07 11+ Homework Compare and Contrast Text.pdf"
+          }
+        ],
+        "rows": [
+          {
+            "index": 2,
+            "name": "Y5T1E07 11+ Homework Compare and Contrast Text.pdf",
+            "type": "homework",
+            "protected": null,
+            "group": "elevenplus-homework",
+            "scopes": [
+              "elevenPlus"
+            ],
+            "fields": [
+              "displayName",
+              "objectKey",
+              "presentationGroup",
+              "presentationScopes",
+              "type"
+            ]
+          }
+        ],
+        "keyHash": "1bcab4e7789dd5787caafaa02b3536d663fdc5dc72d8220f5b8a2ba727311935",
+        "sha256": "1bfe44bcc9d3002b206766f864f8c2a296e49c94ffbe169b96c81c01f8cc7be2",
+        "size": 685948,
+        "pdf": true
+      },
+      {
+        "canonical": [
+          {
+            "at": "phase11Resources.elevenPlus.homeworks.0.answerPack",
+            "fields": [
+              "displayName",
+              "r2Key"
+            ],
+            "name": "Y5T1E07 Answer Pack 11+ Homework Compare and Contrast Text.pdf"
+          }
+        ],
+        "rows": [
+          {
+            "index": 3,
+            "name": "Y5T1E07 Answer Pack 11+ Homework Compare and Contrast Text.pdf",
+            "type": "answer-pack",
+            "protected": true,
+            "group": "elevenplus-homework",
+            "scopes": [
+              "elevenPlus"
+            ],
+            "fields": [
+              "displayName",
+              "objectKey",
+              "presentationGroup",
+              "presentationScopes",
+              "protected",
+              "type"
+            ]
+          }
+        ],
+        "keyHash": "8a1dad8eb14f4a3c96022e7ce306508702b59ed02073101e3d0430103d253110",
+        "sha256": "d9ef94bfea92a893aa6c7160000d52ecf0f27bedad38936576f862a55d22623e",
+        "size": 638278,
+        "pdf": true
+      }
+    ],
+    "films": {
+      "canonical": [
+        "507e5f3392bb67542a3e19022b4e99b94d009b348c86a4643db879c0b2c25598"
+      ],
+      "prepared": [
+        "507e5f3392bb67542a3e19022b4e99b94d009b348c86a4643db879c0b2c25598"
+      ],
+      "variantKeys": [
+        "elevenPlus",
+        "normal"
+      ],
+      "normal": [
+        "507e5f3392bb67542a3e19022b4e99b94d009b348c86a4643db879c0b2c25598"
+      ],
+      "elevenPlus": [
+        "507e5f3392bb67542a3e19022b4e99b94d009b348c86a4643db879c0b2c25598"
+      ],
+      "canonicalKeys": [
+        "contentUrl",
+        "embedUrl",
+        "screenpal",
+        "watchUrl"
+      ],
+      "flags": {
+        "hasQuiz": false,
+        "hasExtraVideo": false
+      }
+    }
+  },
+  "manifest": [
+    {
+      "fn": "Homework Y5T1E07 Comparing Texts Homework.pdf",
+      "role": "hw",
+      "hash": "1285c159cddc012e90306966118e2a3421883d9715a6103ed1e687e9676f3a7f",
+      "size": 934855
+    },
+    {
+      "fn": "Answer Pack Homework Y5T1E07 Comparing Texts.pdf",
+      "role": "key",
+      "hash": "3c203a58f82cc846d919961d2a15811cd915328ad017e8c7f7bf5286ca0c040f",
+      "size": 935490
+    },
+    {
+      "fn": "Homework Y5T1E07 Comparing Texts 11+ Homework.pdf",
+      "role": "ext",
+      "hash": "91e9855dc3cdc9bd260b900ece3ebc6729ab1fa23d8c3b11986781a04c980bd6",
+      "size": 97152
+    },
+    {
+      "fn": "Answer Pack Homework Y5T1E07 Comparing Texts 11+.pdf",
+      "role": "extkey",
+      "hash": "7d2be1a2ee099e8b3feb6b6cd25655d8cc8be574470cb3b37f3a2224ca2a7233",
+      "size": 94498
+    },
+    {
+      "fn": "ICE Y5T1E07 Comparing Texts.pdf",
+      "role": "ice",
+      "hash": "cbc62961e24f9f04f46808567da7a6c69cb59ec1b233892282e9ea97dec39310",
+      "size": 1471006
+    }
+  ],
+  "positions": {
+    "hw": {
+      "index": 0,
+      "loc": "core.homeworks.0.homework",
+      "keyHash": "e654c1812de2069b65231aa09833f1bc2bc61195251fd62508986cfdf9187b70",
+      "hash": "ae6553adb225ed4515bd582e024dae7ed9790418e6224e9a429cfdb4a6207387"
+    },
+    "key": {
+      "index": 1,
+      "loc": "core.homeworks.0.answerPack",
+      "keyHash": "d24a84f7c35bbbcf0eff3252b7d5b276490eacd003c98b6514ae509e7ff1e038",
+      "hash": "bf8426d8d945ed2f391c89016e36bea28a977d84580d44dcb5e49f768e8a1f1e"
+    },
+    "ext": {
+      "index": 2,
+      "loc": "phase11Resources.elevenPlus.homeworks.0.homework",
+      "keyHash": "1bcab4e7789dd5787caafaa02b3536d663fdc5dc72d8220f5b8a2ba727311935",
+      "hash": "1bfe44bcc9d3002b206766f864f8c2a296e49c94ffbe169b96c81c01f8cc7be2"
+    },
+    "extkey": {
+      "index": 3,
+      "loc": "phase11Resources.elevenPlus.homeworks.0.answerPack",
+      "keyHash": "8a1dad8eb14f4a3c96022e7ce306508702b59ed02073101e3d0430103d253110",
+      "hash": "d9ef94bfea92a893aa6c7160000d52ecf0f27bedad38936576f862a55d22623e"
+    }
+  },
+  "deck": "c597bc02a869a95037810399db0e99c75cc080d58eacea9db94420a9a0766356",
+  "description": "4c68cf12bfa5fb6bd309bf51e62fc3ed2ff5e0121fdb2a58d2f80276635ac0f6",
+  "sourceProof": "d591d679ca597973e4d8b35b74cd0318866f511371bf6912f6e434b1eb0932d3",
+  "original": [
+    {
+      "fn": "Y5T1E07 Homework Compare and Contrast Text.pdf",
+      "hash": "ae6553adb225ed4515bd582e024dae7ed9790418e6224e9a429cfdb4a6207387"
+    },
+    {
+      "fn": "Y5T1E07 Answer Pack Homework Compare and Contrast Text.pdf",
+      "hash": "bf8426d8d945ed2f391c89016e36bea28a977d84580d44dcb5e49f768e8a1f1e"
+    },
+    {
+      "fn": "Y5T1E07 11+ Homework Compare and Contrast Text.pdf",
+      "hash": "1bfe44bcc9d3002b206766f864f8c2a296e49c94ffbe169b96c81c01f8cc7be2"
+    },
+    {
+      "fn": "Y5T1E07 Answer Pack 11+ Homework Compare and Contrast Text.pdf",
+      "hash": "d9ef94bfea92a893aa6c7160000d52ecf0f27bedad38936576f862a55d22623e"
+    }
+  ],
+  "modelHash": "6150a946c33498fd5d13945bb44db6dbfb7662d2bb94ccb291c6720f6a8135eb",
+  "planHash": "3ee3659b2a92d8af2895d01ba934efcaeb9dc754b35ffdda9c654ee7b59219ce",
+  "bundles": [
+    {
+      "role": "hw",
+      "parts": [
+        "hw-000.bin",
+        "hw-001.bin",
+        "hw-002.bin",
+        "hw-003.bin",
+        "hw-004.bin",
+        "hw-005.bin",
+        "hw-006.bin",
+        "hw-007.bin",
+        "hw-008.bin",
+        "hw-009.bin",
+        "hw-010.bin",
+        "hw-011.bin",
+        "hw-012.bin",
+        "hw-013.bin",
+        "hw-014.bin"
+      ],
+      "key": "LQHFWWezWvVdPqzz/tFvoWcniCWgodffFclI6rLLXVCZhGtRz1wq117ridpmfc37MNaivxKB31xPy6vk5iXzSJhrhWuV/mJIgxf2FuDlYvF2XdH74ds4HD/wCOajHCAdHDXw0p1FTGLNOWU9i9ceNuHVNCo0Lg4qa5oVob2Fbu8SYJeODxdAeuRd7K/eQr/4wD2YoDLUuOuoFsyg+74ISi+u8rNM1f78WP2NaxX5P8qSOELUJhve7tj6ouAPBNMlTkdiszTBcFe+sMIm99U789oPYoNuJMpwU2tG6VPTJ9cz9EtK0i2A3v9T6a3Hi0OhpiYckAXuR8BwF6qC9jDkaYnkaLC03QaToEZLjy7wk6dbacZl2E5J1iG2Ak/Xi+72HDPg0PMYesac59K9CZMbpW8RPouH9dB414XKMleyHH/EICXqH122zY1/gxbZntZPdMbFnGRcfMC6eZ46tbgVw4HcPnvOuWGv4fBffrzU2KOKH0hMq9aSdaXsfLILeKhD",
+      "iv": "y+mgIFMsDA/F/WoE",
+      "tag": "1MjJuA3j6wXpH7i/ZoERaw=="
+    },
+    {
+      "role": "key",
+      "parts": [
+        "key-000.bin",
+        "key-001.bin",
+        "key-002.bin",
+        "key-003.bin",
+        "key-004.bin",
+        "key-005.bin",
+        "key-006.bin",
+        "key-007.bin",
+        "key-008.bin",
+        "key-009.bin",
+        "key-010.bin",
+        "key-011.bin",
+        "key-012.bin",
+        "key-013.bin",
+        "key-014.bin"
+      ],
+      "key": "aw7RNEGBMuWFFI+bkL8P+qltCVlz6Qo+2GUU6RkB71rtq5ViZjScYG/ucgVdODK25/LrbqcftWb49It+27Jl9OPlRctFRJ1h05EtYQG66IeDBj+JrU3KHGgKx0D7kqmjJP1yJc3YWf/+vp4nlvzUqO0RLD9hIKJAfSu9B2w6zLPKQcLyuQ9NqpLP7CYE1wQFMhgudDpAXZJ5abhzGSHzqiQofG3WAZ6B32N951WtNBebWsu7tSp8Hozz6HgS8PYMqy9R9eoxNgt6+wCvcozuNWnlycYhE0tiUOa/De7DqgfmvuVhSJCMPMl2bynKP4FNlfHtud3DJ4mmzOvdzpTkbjUv6SJcKsZUE70kSdVKCbENGd5goDWrWu/+DbQSSmtAkinOKVMdjhdOMAH+Qys62g0AnxUZIkSd4zaG5/O39bGx9A2XWcTjPTka0uQCYvC6aifgWQqJcezYDjPPvfoAoHpOZsdk6u1Urj+naq+dPA8S/RzRD8f1Zbn1BFw4iJDD",
+      "iv": "+1gNbLnq2MPR7bEP",
+      "tag": "7zW5DOkeKnYUVI7BaNmpZQ=="
+    },
+    {
+      "role": "ext",
+      "parts": [
+        "ext-000.bin",
+        "ext-001.bin"
+      ],
+      "key": "qks3An52Md1+K05e4J9pNWU382s5CViv+GZK9YDAMSfto1ca9LVfFPm1IeeQAkTKqaOzB+E30yCxZuPbzNB30NPj2ioap8EicsZO9/wLcC/h+npuoclB6YdfcOY9oiTe/+d7Wm4ijhEgqVpvImHpGxi4UkO/qWz9Jo3b1WWN3tjSaBh/rDU/GUyeJB/4fUUlWb9LsqZgxFheMoR0Juo0aNZ4DbapB6i1nxWLcT1UsKsjaWuknpMa+mnxj2Gwpx4MbhH2W7DjDQhKVTG08zCQNR2RvV5ZUnbP3febKdu+i4EElOr1dTxPEsr2U0eBJqhbm2PycSrBr17rfczb1skP8tqchSLPXJLykl2vygFj3jWpQMa8MvnEEIB9ZCq/Ncx/r7GZcREZKOpc4zWSyTZiOLbVQOTLMVv9o4Kx4Dw+OA/ayPzcIvCICOQassfz1A0D3lmMN94p71jAOjeulTJzwTtXr/OS2s4iLNMvQVOg+hBvZLilSpUlg/J8YsVfOM5B",
+      "iv": "Tjv/ApzrRDODUXWp",
+      "tag": "ZXy4sYMA6genTWEXm36gHQ=="
+    },
+    {
+      "role": "extkey",
+      "parts": [
+        "extkey-000.bin",
+        "extkey-001.bin"
+      ],
+      "key": "KvNicRmh4jKLqgyfU2xSt/M24j4U7IIyGyIWoUxFTGxL6edr/0Bh1Rxd5GYPQw0t7jbGzQ9vDkAuZc6H9aKD90WG96F0D1kXSn+oRgqnL4JcycJnKiE33CGbPkIDhTP8hXE8WEmZHQb2ndgS4k35SFqKLUisvLO8X2iKfLWWkrEpCKTqFCyKR9pQWM69PwN4X61rn+69dhFWfBvgYO0JIoyzR7ZT146Vizoup7e3Ft/CYzkFN/bpzPRmXh3+yWzbTAMRmnJe4LE/uC7MRMxH5r9eag3Ngf+R6t7FTtBHlqApIgPQKvm1XpFkLmYOEfKJud9RzH/LAGOyVdaDqMGGUDdC3qqvFOeEpna8mmzuctAZQZkTIW6SnwyxCX4Dut7pRiIX2ZpgSdNjUNOGiXXbLZV7q4uaXcOmi9J1YgEc9h3kfcnEQ9ZF6OkGMXnNjV1U6sVcHQS8+LbBGKyOVQpOVjePF+UMrDl3Kg1LeRLGoraKThT+2ZwbVf8jCrNC+6LH",
+      "iv": "y044yYkF9Xn161tO",
+      "tag": "1bIBd5SrkcNeIklrGA9jSg=="
+    },
+    {
+      "role": "ice",
+      "parts": [
+        "ice-000.bin",
+        "ice-001.bin",
+        "ice-002.bin",
+        "ice-003.bin",
+        "ice-004.bin",
+        "ice-005.bin",
+        "ice-006.bin",
+        "ice-007.bin",
+        "ice-008.bin",
+        "ice-009.bin",
+        "ice-010.bin",
+        "ice-011.bin",
+        "ice-012.bin",
+        "ice-013.bin",
+        "ice-014.bin",
+        "ice-015.bin",
+        "ice-016.bin",
+        "ice-017.bin",
+        "ice-018.bin",
+        "ice-019.bin",
+        "ice-020.bin",
+        "ice-021.bin",
+        "ice-022.bin"
+      ],
+      "key": "xViFIiaIfxZBzQgEspmHVF7n29OWpIvMW6d569ZyYVGHesOlXZG37UtB0T2OM6ksL6bXdMK3cDTSrsDZ05/jhKOFnv1KbEDkO0gqzuu+zGJdRh5g3yJh1nS2lZ3h4354Kim8JQNRC9rd2oQz+tt84sFQouRmVkYR2WTObSg9hSM7qJc2eyWhcUmZYY21gNejtmRwJtHcvaxmVeOp/TAPw2IHdhpqd47mbKmYn51WH2SLRfux6hQO3afAp4ap8b/rXLcLAJXZynLejGQlJoP4BfVw7/OD0HsGgwabWJQZ1UA+dUUJBvx6Z5pDhol4MhIzteXEO6R0DUoOjGTj/1WjSR35ltwPjmTu7xvxUgqtWeg5NIsV7xT9yJyFg5I8ua79IIRCla5XcRynyvYJAqJ+y7jkjL2ThfYndgjHaz4MoQdg2o1onKaa7pJuKM2J16J6hXtTzYgPAmRpJD52XHFwyYJx4XiPm8XbkRLrWe/BLk//QAhULZgeLsFHSqaTfoqi",
+      "iv": "LSfJ3/8bjXuoVr3z",
+      "tag": "ZeY1cXZ5fvoeGwGcQpVd4A=="
+    }
+  ]
+}
