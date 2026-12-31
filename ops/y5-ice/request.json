@@ -35,5 +35,10 @@
   ],
   "key": "HPZZnfnxPR7CM1px5W9IY/NEXgChFXaMhfo+JVEN9KDveBVccrvfIm/WwkNakYd93th5S5lGo+ysvsj1uiPjqveRGrXKbLCTUtixa91Jgv0eftNBBlVVjjh/oEeH6XssoB3/tOKBvcgJRDZUCXqjwMzjS3ugtxeopKhQJ3pNPIGmFeYEEqKVRugYTiHm8XKctEr/f33lpEW3knFPvgYZaNfDeTsC67M3/Cn84mPitn3DJK9ZIn4Chl5PUHRgk7eLAAgZooeE3w9uc8eN4MwnXP54BBw4KU20mTSxxnSQoIS6EqztEJtLfFmAJrqYUfCoTzrcXY6THPBjXejKQkTxBLrcE5wQbzS+Z5n5EA+zUApcX7vttGLwrm4Vak1F0UDpwQg7gQltJ1U+WA+kgcTV6EZ43qC/S2wmBbrlyDHD/iNSoihTuHgI5KFDxaL8rfFjq2Zr4S0WLwnByTpRjGYdFSk1uNEyDxz3B4Bk7y1BcHBJI+5iq6a8+d3ArVf/Q/xd",
   "iv": "1su05LhXTHe6a0Tf",
-  "tag": "OGxeV1BAPCvPiTBsRYTqxw=="
+  "tag": "OGxeV1BAPCvPiTBsRYTqxw==",
+  "expected": {
+    "canonical": "cbf635436ffeb59ae0745eacd28201ea8de1eed709dd5cef53e2de47799164a9",
+    "prepared": "2a2b1446d06dba4212d961a931412a84024955f17c8ab310f43089840dc7ec72"
+  },
+  "proof": "39a3453b402ed19e2207573804d7ddc6f5f3fbf57d1776a1b0436309291c392d"
 }
