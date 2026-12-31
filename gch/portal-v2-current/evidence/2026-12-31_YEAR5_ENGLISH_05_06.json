@@ -1,0 +1,154 @@
+{
+  "schema": "fpt.portal.evidence.year5-english.v1",
+  "date": "2026-12-31",
+  "surface": "Year 5 English standard and 11+ lesson records and teaching resources",
+  "scope": "Y5T1E05 / Y5T1EE05 and Y5T1E06 / Y5T1EE06. Both catalogues have the approved videos, descriptions, in-class exercises and protected keys. Standard and 11+ homework are separate. The earlier supplementary film on Y5E6 is no longer linked. Separate VR resources are unchanged.",
+  "authority": {
+    "date": "2026-12-31",
+    "status": "PUBLISHED_AND_VERIFIED",
+    "scope": "Y5T1E05 / Y5T1EE05 and Y5T1E06 / Y5T1EE06. Both catalogues have the approved videos, descriptions, in-class exercises and protected keys. Standard and 11+ homework are separate. The earlier supplementary film on Y5E6 is no longer linked. Separate VR resources are unchanged.",
+    "evidence": "gch/portal-v2-current/evidence/2026-12-31_YEAR5_ENGLISH_05_06.json",
+    "classificationUnchanged": true,
+    "productionCodeUnchanged": true
+  },
+  "releases": [
+    {
+      "id": "Y5E6",
+      "views": [
+        "Y5T1E05",
+        "Y5T1EE05"
+      ],
+      "pdfHashes": 6,
+      "protectedAnswers": 3,
+      "ice": 1,
+      "vrUnchanged": true,
+      "videoMatchesBoth": true,
+      "descriptionsMatchBoth": true,
+      "canonicalHash": "ce2e573449b4530409b9cf782f4aaa42d9280404ba702e6a14f5c83573a27c9d",
+      "descriptionSha256": "735f127ac896ccbf136cf0a95623f5b011d5be2d476ac8923c654d981fbfc28e",
+      "preparedVersion": "video-y5t1e05-1798708984887-08bc252b0f97620a4d",
+      "currentHash": "08bc252b0f97620a4d3006af24a4f4c4bfc74fb5e983bfa8d88b1a2bc0378ee9",
+      "anonymousLessonStatus": [
+        401,
+        401
+      ],
+      "documents": [
+        {
+          "name": "Homework Y5T1E05 Instructional Reports Homework.pdf",
+          "sha256": "8048e5d15a825adb85c7270ef75a8bac8da3a718e363ab3c619727b87c3d5f56"
+        },
+        {
+          "name": "Answer Pack Homework Y5T1E05 Instructional Reports.pdf",
+          "sha256": "7bb75853d38253574a0eb2b60ef56da6547c04b160720a3009f8df2a5bfba304"
+        },
+        {
+          "name": "Homework Y5T1E05 Instructional Reports 11+ Homework.pdf",
+          "sha256": "0267ad9c4e766b885b3f8f6e820d302d89b83bebb1738e07dadea2cd57c05a27"
+        },
+        {
+          "name": "Answer Pack Homework Y5T1E05 Instructional Reports 11+.pdf",
+          "sha256": "3c901e07a5e59a37a2adc45d7e85813deceb2d5457ba70726dc447787e62c8d2"
+        },
+        {
+          "name": "ICE Y5T1E05 Instructional Reports.pdf",
+          "sha256": "891c88cdb11624e90d22fe28e3ed25e99bda60e95d26e57bfb5708fe06e2f17c"
+        },
+        {
+          "name": "Answer Pack ICE Y5T1E05 Instructional Reports.pdf",
+          "sha256": "3118ca0139b0ce624aa5b5fbcbeaded77ed3ef1919dcc1bbaf4af38218269725"
+        }
+      ],
+      "screenPal": {
+        "visibility": "Unlisted",
+        "playbackAndPause": true,
+        "resumed": true,
+        "width": 1920,
+        "height": 1080,
+        "durationSeconds": 1159.17
+      }
+    },
+    {
+      "id": "Y5E7",
+      "views": [
+        "Y5T1E06",
+        "Y5T1EE06"
+      ],
+      "pdfHashes": 6,
+      "protectedAnswers": 3,
+      "ice": 1,
+      "vrUnchanged": true,
+      "videoMatchesBoth": true,
+      "descriptionsMatchBoth": true,
+      "canonicalHash": "0165541ce2529e5368c3239fa01e32a1edb0f4f16342736af6017cad9c3e3cb9",
+      "descriptionSha256": "e590d31fdd1cdce54bcd6c5d0144815b810e908a49eeb21ea0f0a50171ba0180",
+      "preparedVersion": "video-y5t1e06-1798709028903-24cfd09272337b977f",
+      "currentHash": "24cfd09272337b977fbfd81b543402f4bf7b0300c70cb34a82c5db2887e6051d",
+      "anonymousLessonStatus": [
+        401,
+        401
+      ],
+      "documents": [
+        {
+          "name": "Homework Y5T1E06 Verbal Reasoning Homework.pdf",
+          "sha256": "ef57e98713e48ce52427cb1f3fa67ab1360806872cb38034c8f2c8d90defff10"
+        },
+        {
+          "name": "Answer Pack Homework Y5T1E06 Verbal Reasoning.pdf",
+          "sha256": "908a66215f454eb3549a1964c9be3c2ee3ea07e79823b21d8c1d3b230bb3f7dc"
+        },
+        {
+          "name": "Homework Y5T1E06 Verbal Reasoning 11+ Homework.pdf",
+          "sha256": "c872e80e7fcccc010e7c348cd4c82e469a771bd242edf3a7c04b54edb6a45a7e"
+        },
+        {
+          "name": "Answer Pack Homework Y5T1E06 Verbal Reasoning 11+.pdf",
+          "sha256": "f5c53cce20bba844edfeaecfd952560fa05433c70d14d55358dbe32048b474b2"
+        },
+        {
+          "name": "ICE Y5T1E06 Verbal Reasoning.pdf",
+          "sha256": "1a989405bb2f31d8880edb5c8db0dca24131f4771705449ff409772028ba8967"
+        },
+        {
+          "name": "Answer Pack ICE Y5T1E06 Verbal Reasoning.pdf",
+          "sha256": "ccce4613973e9b95b07a66c088e6916766b73e0916bb51291715e7c383062209"
+        }
+      ],
+      "screenPal": {
+        "visibility": "Unlisted",
+        "playbackAndPause": true,
+        "resumed": true,
+        "width": 1920,
+        "height": 1080,
+        "durationSeconds": 1039.81
+      }
+    }
+  ],
+  "frontend": {
+    "browserWorkerVersion": "024e349e-1d67-4cab-861f-e3da63d788c2",
+    "studentWorkerVersion": "36ac9fc0-761d-4f1e-8bc1-69f8a8324391",
+    "coreBundle": "portal-B-N5NUac.js",
+    "coreSha256": "a71119e0dfca2cb57d20b95a9870fc4683b8c93bcf94bba39b58429d1b87777f",
+    "browserRuntimeAndBindingsUnchanged": true,
+    "desktopAndMobileTestsPassed": 8
+  },
+  "production": {
+    "oldObjectsRetained": true,
+    "studentDataAccessed": false,
+    "entitlementsChanged": false,
+    "protectedAnswerPacks": 6,
+    "anonymousLessonViewsBlocked": 4,
+    "retiredMaterialTrigger": "2aafcafdb849990082408551091754312d465224",
+    "studentRuntimeSource": "650c7ef17cf4788c2821b3da240a911a88398a8c",
+    "productionBindingsAndVersionsUnchanged": true
+  },
+  "evidenceBoundary": "Both production catalogue entries, lesson records, student projections, protected flags, player URLs and all 12 PDFs were checked. All four anonymous requests were denied. The embedded videos played, paused and resumed at 1080p. Isolated tests used the deployed Student source, current redacted lesson models, synthetic sessions and test-only password and delivery adapters. Desktop and mobile tests used the live frontend build. No pupil login or pupil data was used.",
+  "runs": {
+    "inspect": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52938035031",
+    "meta": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52938134605",
+    "dryrun": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52938369151",
+    "publish": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52938795639",
+    "video5": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52938974519",
+    "video6": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52939076222",
+    "runtime": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52939224463"
+  }
+}
