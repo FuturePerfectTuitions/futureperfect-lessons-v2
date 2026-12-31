@@ -1,0 +1,104 @@
+{
+  "schema": "fpt.portal.evidence.year5-english-self-marking.v1",
+  "date": "2026-12-31",
+  "scope": "Year 5 English 04 only. Independent in-class work, immediate self-marking, guided explanations and aligned recording. Both English streams checked.",
+  "id": "Y5E5",
+  "views": [
+    "Y5T1E04",
+    "Y5T1EE04"
+  ],
+  "production": {
+    "canonicalRawSha256": "87caeccf1e55e2990c3c8a22b5e7e38eab8d31fd3b0af83ca737fae151dba265",
+    "preparedSha256": "f5536fcd63294d1a6bfa322d8818ec794110223a1826af740d9b350de1a63f57",
+    "globalSha256": "9a4fef226190c743849f91415c4d240e4a35afd705fd0788e3b1a41e393cfe8c",
+    "descriptionSha256": "b9f8e6081eebd0c7f464373f8dde134fcfad7c054ec15c5e64e204e3bf09ab47",
+    "videoUpdatedBothViews": true,
+    "oldObjectsRetained": true,
+    "homeworkUnchanged": true,
+    "vrUnchanged": true,
+    "studentDataAccessed": false,
+    "entitlementsChanged": false,
+    "anonymousLessonStatus": [
+      401,
+      401
+    ],
+    "productionWorkerChanged": false,
+    "activeIceKeyRemoved": true,
+    "protectedHomeworkKeys": 2
+  },
+  "documents": [
+    {
+      "name": "Homework Y5T1E04 Punctuation and Comprehension Homework.pdf",
+      "sha256": "1c34898146d4d91dccee1c2a1ddd91c3789c6c0a48a09301aa492482549e0035"
+    },
+    {
+      "name": "Answer Pack Homework Y5T1E04 Punctuation and Comprehension.pdf",
+      "sha256": "9c9e0a8b659f45d5945ba25baf3e57829260adb098d0e0c9648f41a63d146178"
+    },
+    {
+      "name": "Homework Y5T1E04 Punctuation and Comprehension 11+ Homework.pdf",
+      "sha256": "06275e2fb0b39701e1fe9c1112904fa7fdd448a6261e935544e9c5978308c0c7"
+    },
+    {
+      "name": "Answer Pack Homework Y5T1E04 Punctuation and Comprehension 11+.pdf",
+      "sha256": "9386768bc0d3f6826afbf8a1f583597fd4a3696fe3a614667e3e4d9ec02fa91b"
+    },
+    {
+      "name": "ICE Y5T1E04 Punctuation and Comprehension.pdf",
+      "sha256": "e5e28f64d481dfc77b1c140e570551dd539d08b6f71bf1df2c805a8cec46f9f2"
+    }
+  ],
+  "verification": {
+    "liveModels": "Checked both catalogue entries, canonical and prepared readings, five stored PDFs and both signed-out refusals.",
+    "isolated": "Deployed Student source using ephemeral test identities and in-memory delivery adapters for live PDF bytes and video redirects. Desktop Chrome and Pixel 7 used the active frontend bundle with synthetic responses.",
+    "studentSource": "650c7ef17cf4788c2821b3da240a911a88398a8c",
+    "publicAssetSha256": "a71119e0dfca2cb57d20b95a9870fc4683b8c93bcf94bba39b58429d1b87777f",
+    "studentVariants": 2,
+    "desktopMobileCases": 4,
+    "pdfResponses": 8,
+    "videoRedirects": 2,
+    "homeworkKeyChecks": [
+      "requires password",
+      "wrong password rejected",
+      "authorised test viewer returns inline PDF"
+    ],
+    "iceDisplay": "One downloadable pupil sheet under During the lesson, without a separate teacher key.",
+    "checks": [
+      "PASS Student runtime Y5T1E04 full=3 video=1, password prompts, invalid rejection, valid access, document delivery selection, optional VR and locked access",
+      "PASS Student runtime Y5T1EE04 full=5 video=1, password prompts, invalid rejection, valid access, document delivery selection, optional VR and locked access",
+      "PASS Both stream variants, response headers and full requested hashes.",
+      "PASS Desktop Chrome Y5T1E04 rows=3 separate homework, protected answers, no account used",
+      "PASS Desktop Chrome Y5T1EE04 rows=5 separate homework, protected answers, no account used",
+      "PASS Pixel 7 Y5T1E04 rows=3 separate homework, protected answers, no account used",
+      "PASS Pixel 7 Y5T1EE04 rows=5 separate homework, protected answers, no account used"
+    ],
+    "recording": {
+      "duration": "25:45.778",
+      "captions": 429,
+      "chapters": 36,
+      "pauseIntervals": 30,
+      "clicks": 84,
+      "taskSlides": [
+        9,
+        16,
+        23,
+        31
+      ]
+    },
+    "selfMarkingTotal": 24,
+    "screenPal": "Both views use the same new unlisted video. Embedded playback, pause and resume passed in ScreenPal."
+  },
+  "runs": {
+    "inspect": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52991226181",
+    "rehearse": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52991934282",
+    "publish": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52995413397",
+    "verify": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52995528563",
+    "video": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52995622022",
+    "student": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52995723300"
+  },
+  "retirement": {
+    "publishTrigger": "4a291a8993543a9bc4a88cdbbcc478e2621e5dcc",
+    "otherStagingTriggers": "f8378376a859a74cdccb638885eb36ce8173c59a",
+    "remainingStagingTriggers": 0
+  }
+}
