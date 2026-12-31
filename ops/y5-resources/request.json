@@ -1,0 +1,372 @@
+{
+  "spec": {
+    "codes": [
+      "Y5T1E08",
+      "Y5T1EE08"
+    ],
+    "driveTopic": "Advertising",
+    "id": "Y5E11",
+    "title": "Advertising"
+  },
+  "before": {
+    "code": "Y5T1E08",
+    "codes": [
+      "Y5T1E08",
+      "Y5T1EE08"
+    ],
+    "id": "Y5E11",
+    "title": "Advertising",
+    "viewIds": [
+      "english-year5",
+      "english-year5-11plus"
+    ],
+    "canonical": "4eed0583b3e894c13a8790f6c41387690ef8d038cb19613bfcc6b22eea4b5a69",
+    "prepared": "7aee24565779f7353c484db6bbb3e2d42e5485579d8b6f185527a969906a316c",
+    "global": "0c690435e391dffde5224b4185e25d71ec1a893c453019bcbc5f0a52d7a35599",
+    "lessonPointer": "28ca84671d791755acffa07d3d4ec63403e25878de55e2ef999928bca27b6948",
+    "globalPointer": "0cf42ea23c2fc6746ef22a0bac6e6befb8df2943aea376be5f8ca9af431398fb",
+    "surface": "548530f007364a434bd554b2ac079b676808403dca0897d174cb1f315288aa9f",
+    "vr": "af61d566f6a4b3cb02f8d47a2c85f0ac5e5154dbe33361e7bebca338c2d19a31",
+    "video": "a131055d2bee2102ea01128a20a2ce2f5e54c35581a2d295d4d6ef10c6f63313",
+    "layout": {
+      "core": [
+        "homeworks",
+        "otherResources",
+        "preLessonSheets",
+        "video"
+      ],
+      "phase11": [
+        "core",
+        "elevenPlus",
+        "vr"
+      ],
+      "elevenPlus": [
+        "cumulativeHomeworks",
+        "homeworks",
+        "preLessonPairs",
+        "supplementaryAnswers"
+      ],
+      "corePairs": [
+        {
+          "fields": [
+            "answerPack",
+            "homework",
+            "pairId"
+          ],
+          "pairId": "Y5E11-hw-01"
+        }
+      ],
+      "plusPairs": [
+        {
+          "fields": [
+            "answerPack",
+            "homework"
+          ],
+          "pairId": null
+        }
+      ],
+      "nonFile": [],
+      "resourceCount": 8,
+      "totalRows": 7,
+      "vrRows": 4
+    },
+    "files": [
+      {
+        "canonical": [
+          {
+            "at": "core.homeworks.0.homework",
+            "fields": [
+              "displayName",
+              "r2Key"
+            ],
+            "name": "Y5T1E08 Homework Advertising.pdf"
+          }
+        ],
+        "rows": [
+          {
+            "index": 0,
+            "name": "Y5T1E08 Homework Advertising.pdf",
+            "type": "homework",
+            "protected": null,
+            "group": "core-homework",
+            "scopes": null,
+            "fields": [
+              "displayName",
+              "objectKey",
+              "presentationGroup",
+              "type"
+            ]
+          }
+        ],
+        "keyHash": "781a41df2bf8fcfe3ef5860f3019674b44e10e7d838dba22374178072aaa2f39",
+        "sha256": "2d9b3a08fb6d47b8597affc7b1f5c5a4c48ad814d08dc5ba640172e90be260a8",
+        "size": 925616,
+        "pdf": true
+      },
+      {
+        "canonical": [
+          {
+            "at": "phase11Resources.elevenPlus.homeworks.0.homework",
+            "fields": [
+              "displayName",
+              "r2Key"
+            ],
+            "name": "Y5T1E08 11+ Homework Advertising.pdf"
+          }
+        ],
+        "rows": [
+          {
+            "index": 1,
+            "name": "Y5T1E08 11+ Homework Advertising.pdf",
+            "type": "homework",
+            "protected": null,
+            "group": "elevenplus-homework",
+            "scopes": [
+              "elevenPlus"
+            ],
+            "fields": [
+              "displayName",
+              "objectKey",
+              "presentationGroup",
+              "presentationScopes",
+              "type"
+            ]
+          }
+        ],
+        "keyHash": "75d341e40589b18ba3832667655ef2c2573c30355d87cca8f79a02702faade33",
+        "sha256": "000533ae107b75c4f5b090ddede817d28a63e3f21657567edb3b612907e38d03",
+        "size": 1032494,
+        "pdf": true
+      },
+      {
+        "canonical": [
+          {
+            "at": "phase11Resources.elevenPlus.homeworks.0.answerPack",
+            "fields": [
+              "displayName",
+              "r2Key"
+            ],
+            "name": "Y5T1E08 Answer Pack 11+ Homework Advertising.pdf"
+          }
+        ],
+        "rows": [
+          {
+            "index": 2,
+            "name": "Y5T1E08 Answer Pack 11+ Homework Advertising.pdf",
+            "type": "answer-pack",
+            "protected": true,
+            "group": "elevenplus-homework",
+            "scopes": [
+              "elevenPlus"
+            ],
+            "fields": [
+              "displayName",
+              "objectKey",
+              "presentationGroup",
+              "presentationScopes",
+              "protected",
+              "type"
+            ]
+          }
+        ],
+        "keyHash": "08a46d94902fda48c6f107808968d004650bebd2debee81882f29de5d7e13dcb",
+        "sha256": "72996c2f1a431e48734d02ec9b80d5ea96deb19d87ec2218ae5dcd113527f5b2",
+        "size": 696752,
+        "pdf": true
+      }
+    ],
+    "films": {
+      "canonical": [
+        "eb0fec2336b761854e0a4f9e8ee883bb56f6138b0aa47cb849c7a726f1d0e680"
+      ],
+      "prepared": [
+        "eb0fec2336b761854e0a4f9e8ee883bb56f6138b0aa47cb849c7a726f1d0e680"
+      ],
+      "variantKeys": [
+        "elevenPlus",
+        "normal"
+      ],
+      "normal": [
+        "eb0fec2336b761854e0a4f9e8ee883bb56f6138b0aa47cb849c7a726f1d0e680"
+      ],
+      "elevenPlus": [
+        "eb0fec2336b761854e0a4f9e8ee883bb56f6138b0aa47cb849c7a726f1d0e680"
+      ],
+      "canonicalKeys": [
+        "contentUrl",
+        "embedUrl",
+        "screenpal",
+        "watchUrl"
+      ],
+      "flags": {
+        "hasQuiz": false,
+        "hasExtraVideo": false
+      }
+    }
+  },
+  "manifest": [
+    {
+      "fn": "Homework Y5T1E08 Advertising Homework.pdf",
+      "role": "hw",
+      "hash": "b0f11b26ec978c951cabff7028dbc20f9a00c6ef638aa4d5f08c7fe3300df515",
+      "size": 580999
+    },
+    {
+      "fn": "Answer Pack Homework Y5T1E08 Advertising.pdf",
+      "role": "key",
+      "hash": "faad120f799c8d8617c09a4ad6755f33aec6220aa07ba2a54394d4f1b702f853",
+      "size": 465726
+    },
+    {
+      "fn": "Homework Y5T1E08 Advertising 11+ Homework.pdf",
+      "role": "ext",
+      "hash": "5d97b65087a6ada5992c1835ac7aff8237714f4303abb4d855d6e70a738391ee",
+      "size": 345331
+    },
+    {
+      "fn": "Answer Pack Homework Y5T1E08 Advertising 11+.pdf",
+      "role": "extkey",
+      "hash": "7a385f3f4488942b72e4713d97dd682a2c1540b93f956cda0014d1ba788e2c68",
+      "size": 340819
+    },
+    {
+      "fn": "ICE Y5T1E08 Advertising.pdf",
+      "role": "ice",
+      "hash": "9700954dbc06d07f5a74b59295d4a72c7cff2bdbcfbd5c19c9fed43ebba86289",
+      "size": 1470910
+    }
+  ],
+  "positions": {
+    "hw": {
+      "index": 0,
+      "loc": "core.homeworks.0.homework",
+      "keyHash": "781a41df2bf8fcfe3ef5860f3019674b44e10e7d838dba22374178072aaa2f39",
+      "hash": "2d9b3a08fb6d47b8597affc7b1f5c5a4c48ad814d08dc5ba640172e90be260a8"
+    },
+    "ext": {
+      "index": 1,
+      "loc": "phase11Resources.elevenPlus.homeworks.0.homework",
+      "keyHash": "75d341e40589b18ba3832667655ef2c2573c30355d87cca8f79a02702faade33",
+      "hash": "000533ae107b75c4f5b090ddede817d28a63e3f21657567edb3b612907e38d03"
+    },
+    "extkey": {
+      "index": 2,
+      "loc": "phase11Resources.elevenPlus.homeworks.0.answerPack",
+      "keyHash": "08a46d94902fda48c6f107808968d004650bebd2debee81882f29de5d7e13dcb",
+      "hash": "72996c2f1a431e48734d02ec9b80d5ea96deb19d87ec2218ae5dcd113527f5b2"
+    }
+  },
+  "deck": "67fee2f9ddee2f8f943f40281a35ad4d7a181c54dfb5316509019f3be2160e5d",
+  "description": "c9fbdbf7c94bb948d126fccd96baefe11a0829983641620a9e8f8a2144486dd6",
+  "sourceProof": "8c322a8fb6330d8a1af69b00fdcbef4c0da8e3324c24e057204b2994525575f2",
+  "original": [
+    {
+      "fn": "Y5T1E08 Homework Advertising.pdf",
+      "hash": "2d9b3a08fb6d47b8597affc7b1f5c5a4c48ad814d08dc5ba640172e90be260a8"
+    },
+    {
+      "fn": "Y5T1E08 Answer Pack 11+ Homework Advertising.pdf",
+      "hash": "72996c2f1a431e48734d02ec9b80d5ea96deb19d87ec2218ae5dcd113527f5b2"
+    },
+    {
+      "fn": "Y5T1E08 11+ Homework Advertising.pdf",
+      "hash": "000533ae107b75c4f5b090ddede817d28a63e3f21657567edb3b612907e38d03"
+    }
+  ],
+  "modelHash": "6150a946c33498fd5d13945bb44db6dbfb7662d2bb94ccb291c6720f6a8135eb",
+  "planHash": "3ee3659b2a92d8af2895d01ba934efcaeb9dc754b35ffdda9c654ee7b59219ce",
+  "bundles": [
+    {
+      "role": "hw",
+      "parts": [
+        "hw-000.bin",
+        "hw-001.bin",
+        "hw-002.bin",
+        "hw-003.bin",
+        "hw-004.bin",
+        "hw-005.bin",
+        "hw-006.bin",
+        "hw-007.bin",
+        "hw-008.bin"
+      ],
+      "key": "s4vj7r7gkxasFfkLi28lz3JtOVyp6ngusmEdY42T7+fLhOQJJd+6HGnu02dOJKkvO4ARyI4U51m61KWV62HSoVH/SqDmaPTAJS+1jz4VOueSIeZWPSalHjJYFCtqHWN49HQWZX+Fm2Se3S8yqT5/yZ48AHr/kS/CJHWQ37pF0UxePRxW7ZJKsd1aAhqPVKD+KGFZYkADr50rnVxwUmRcnY4Y+yH9Gw239SQCdKd6JUMJvuRrU2SfukngsLRdQbZq8b9T7xvqa5kGMEyBlyS+7rDpHcQszbERm978vChtyX8LTfpS73Qcdt1eaNeMMxK04E6rihxnhGzyRPLCV98f3QUDa21WzQaAEz8BQDh5SZcJEZUBMrXD11bdukKCofKHNcPTG1DOfMV25jtHEIJODfZfptzHhf7UP7fSnSgMIWk9mcXwu4MgHgk0lWsltXk7Y0e4DWPCQImwZX2+WMoMoPI6ruhY+InV7ZFaLfkDt/XIQcBYZtGg1x2mxL+3tNkl",
+      "iv": "EQOLVbcx0bocYOvQ",
+      "tag": "ndX5DARl+idGpp0elcZaMg=="
+    },
+    {
+      "role": "key",
+      "parts": [
+        "key-000.bin",
+        "key-001.bin",
+        "key-002.bin",
+        "key-003.bin",
+        "key-004.bin",
+        "key-005.bin",
+        "key-006.bin",
+        "key-007.bin"
+      ],
+      "key": "cfSCl/fLYCEEaaZzMoaQxMt1b2sJ2207GcF32uEYjyJj6iqxleD2ZOM2Y5waKRhJTtCP0Bo9eSFrnqtE/EeoF7scTxoZDGslGf2HarM6iomxJwR8CUn48cMn27wlCRo86axJ3b1Qzw697m/U4tLC6xUcID08/Z3pX+yjQ/oG92TpgMHBfiqjYroKr7AUVhMkaagZbdvs+GGEDyBXHGWIY9DV1Tcl+HLxgVTwbNZW+XZM7yvoLaBqpzPOmTDjcUeEGosSnHdCwSmZ4PAXahKYEImxVbxxgn0MLqmNMNzu/Jrv/+/zsHIn+v4ZkYiMVzJgFuLV+/sb2gKmqX4GSKmkZcEoWIJdpSolrZSHulwJq6+Lvic0gke/9l2BcBfyUImu9lRxDzq41T4bOxV5E762YhqN1wETaiXb634g6s1HXUd/jHYNgolGpvEbIi7eVgMb2soE1bs1MzhTvnQ7tgJH7+OknBH/k+Vy1g+KAu/Q/0zz615I0AC0ujygZvu3dCgY",
+      "iv": "p2aowIUkcawOjxoq",
+      "tag": "w9te9YR+Z8EgQf6I+ytkIA=="
+    },
+    {
+      "role": "ext",
+      "parts": [
+        "ext-000.bin",
+        "ext-001.bin",
+        "ext-002.bin",
+        "ext-003.bin",
+        "ext-004.bin",
+        "ext-005.bin"
+      ],
+      "key": "BNOxup9pmG/j1Rn0X758iEnqwc+uBYyv+qzlF7cEOV89Kju21mp6kWO72bR7R4ko0WumBdRG8RuuW4ZcGVLrWA19ecSZBW1c2Xjq5uesAlvB9uvz1P5kIxwtZ5XqRyEqsSp1VIc9FIGJ5gIwegHUpgaVu6PThMaaZ05rLG/rXyjyXKYly7dYu5BZYJ/goAP0O156g8QF2llHOn4ibr0cDisBuPXR5Y017A8IzIcMY2+WsAcZae0VpL4Kh5ivf0dg6yhfFG5lcxtILRTlQYeotrdZdtiLMK8X0u3bPzU968XlnKRmnIwEN3JSQAgDAfdeuSrKYDLsMMV8dzcHqnd15on1XIZNpxa8VQDYz5hqgUiq4PfVI1X0pcKfwWxiL/dp0wh5T8nhJ3cRY4CrABkvXwMzvfcnNciKJp33acVV1va5587LwmXzIkIdjcmU+2OBUvw9E4rzmvoMu1L2446LY/kjdgcB1y2uxLMers8rWbaGaFilu18Up1MYDdvnOJ5R",
+      "iv": "1ww9c2RCCFsGRbgr",
+      "tag": "NoYBNjWKpxewTXyu71AbXA=="
+    },
+    {
+      "role": "extkey",
+      "parts": [
+        "extkey-000.bin",
+        "extkey-001.bin",
+        "extkey-002.bin",
+        "extkey-003.bin",
+        "extkey-004.bin",
+        "extkey-005.bin"
+      ],
+      "key": "HGRuRh/HGR6SZOMvNH4Ftn3/Pgj/aZ4o4zvtuUG1irkpJDM3EIHFddiFO0gNZGYaD09Nrr712QPryg0TM6VSC0Ur8YMqWDS/wVCoKCr04KAjYM7hkEJ9XKbTqqn4wzCvW17WeUEXjxJB4A+sNF3A1EFjflT5zX4Az9Vn5EkmZRlq6O/to1u9BxMjuOCE5288DUdo4DBTY45jvWOpZ6p7pazkiKHO+WU+NsUQHqDgjLeacubMWf0Lz8ZmrSdjvHiSeKnn7/qGHJruX7hOTRuoonBatg8yhihFNlO5Sq5YQ72r0bM4uKEjDqpPj8scD74wVajYLlHJNO3aQt6sJLYRxngxqnzQDyYhrisyVOkWU011vgzfq+F4lQ8DoWShYywSsENWA5rdN88jZkj4Buj8tonKjgXKf09tvO2vKP6qDlu6jhxvv7UQdx9MQkHOIogAHHhctWO+aShRHgF75NyUVVof2ky6zU7mT99TslpaS5slCqJFb2D8QvGteT9wJ5ub",
+      "iv": "vkrle9vz7ImVeTyB",
+      "tag": "J2Cum9F9h9GpwnlYCMF74A=="
+    },
+    {
+      "role": "ice",
+      "parts": [
+        "ice-000.bin",
+        "ice-001.bin",
+        "ice-002.bin",
+        "ice-003.bin",
+        "ice-004.bin",
+        "ice-005.bin",
+        "ice-006.bin",
+        "ice-007.bin",
+        "ice-008.bin",
+        "ice-009.bin",
+        "ice-010.bin",
+        "ice-011.bin",
+        "ice-012.bin",
+        "ice-013.bin",
+        "ice-014.bin",
+        "ice-015.bin",
+        "ice-016.bin",
+        "ice-017.bin",
+        "ice-018.bin",
+        "ice-019.bin",
+        "ice-020.bin",
+        "ice-021.bin",
+        "ice-022.bin"
+      ],
+      "key": "FbZxtTCLEyxcCliQMiamvXlbhTzIAbC00gFtXbcrNUyaQPQKOwWw1xrZ1F9zqw1m66u22t7DsHhOhCN4CDmo1r2QVKO/WTDn63NtBxdVffGJJMM+tXJR8pPh/bUjDYhGIdkrTHKaFjTxVBD435Y82ShgwFa5ZpU/mQfFS7MWuBv89ulpGzLXdO+pnv75DCSYw1Zko1E4+ozRO5bAcvAEmjYYqe4MQQOQ1J718iJV5J8hkrLIG07GPWCM3gHx7rtqVwk4US0f19/cEVgzT7kx40VNb610DXTS3ydVqJYPf9HuR4NiYh8tWMXqz5vDfVvxhzFzKRcOTe/JtQuzcsgDhxG0JvHEaSVV6va8gNqOle5jYG1vu4pw1KzOV9x+Bu7h5U/qymbHK7pH/4zp5I15Y3oj1iTfFw1ZgHJhohel13TZ4egAeLbgHBbmZkfq5scVLWspz5AlriFfI6y9zdIvUFLTbqAGNjoewuUNg0cxbRuhNEmYVZtyyxwZYqgucZU5",
+      "iv": "qN2RwXfgUr+M/7nq",
+      "tag": "UmMpSiElf4gKAqg+gvQgtA=="
+    }
+  ]
+}
