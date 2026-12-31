@@ -1178,5 +1178,13 @@
     "acceptedBaseCommit": "e0ab51e7200bd08a654e74061b0e3c44b5fb94d6",
     "preservation": "Preserve this deployed descendant, including the Year 4, VR Mastery and Maths additions. A fresh deployment must check the public bundle before assuming any older pinned source is active.",
     "expectedDisplay": "Display explicitly named In-Class Exercise sheets under During the lesson and preserve protected answer opening. Resource grouping is display only, after the Student API has filtered access. Keep unrelated PreLesson and VR presentation intact."
+  },
+  "latestYear5EnglishMaterials": {
+    "date": "2026-12-31",
+    "status": "PUBLISHED_AND_VERIFIED",
+    "scope": "Y5T1E03 / Y5T1EE03 and Y5T1E04 / Y5T1EE04. Approved shared videos, descriptions, ICE, core and 11+ homework and protected answer packs. Replaced the English PreLesson sheet on Y5E5 with its in-class ICE pair. The separate VR resources are unchanged.",
+    "evidence": "gch/portal-v2-current/evidence/2026-12-31_YEAR5_ENGLISH_03_04.json",
+    "classificationUnchanged": true,
+    "productionCodeUnchanged": true
   }
 }
