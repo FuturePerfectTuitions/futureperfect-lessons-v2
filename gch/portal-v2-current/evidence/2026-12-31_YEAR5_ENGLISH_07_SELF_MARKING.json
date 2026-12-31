@@ -1,0 +1,106 @@
+{
+  "schema": "fpt.portal.evidence.year5-english-self-marking.v1",
+  "date": "2026-12-31",
+  "scope": "Year 5 English 07 only. Original teaching, independent in-class tasks followed by self-marking and guided explanations. Both existing routes checked.",
+  "id": "Y5E10",
+  "views": [
+    "Y5T1E07",
+    "Y5T1EE07"
+  ],
+  "production": {
+    "canonicalRawSha256": "e952d40c60c3e05552d4c6bb2078a20c2a9eec90cc0d1a8e50349564d03b218e",
+    "preparedSha256": "0a2af94eed4eebdf2b08041d15c5acc6dab4dfeb97f2e093112bc3c43f169395",
+    "globalSha256": "0c690435e391dffde5224b4185e25d71ec1a893c453019bcbc5f0a52d7a35599",
+    "descriptionSha256": "4c68cf12bfa5fb6bd309bf51e62fc3ed2ff5e0121fdb2a58d2f80276635ac0f6",
+    "videoUpdatedBothViews": true,
+    "oldObjectsRetained": true,
+    "homeworkUnchanged": false,
+    "vrUnchanged": true,
+    "studentDataAccessed": false,
+    "entitlementsChanged": false,
+    "anonymousLessonStatus": [
+      401,
+      401
+    ],
+    "productionWorkerChanged": false,
+    "activeIceKeyRemoved": false,
+    "protectedHomeworkKeys": 2,
+    "separateIceKeyPresent": false
+  },
+  "documents": [
+    {
+      "name": "Homework Y5T1E07 Comparing Texts Homework.pdf",
+      "sha256": "1285c159cddc012e90306966118e2a3421883d9715a6103ed1e687e9676f3a7f"
+    },
+    {
+      "name": "Answer Pack Homework Y5T1E07 Comparing Texts.pdf",
+      "sha256": "3c203a58f82cc846d919961d2a15811cd915328ad017e8c7f7bf5286ca0c040f"
+    },
+    {
+      "name": "Homework Y5T1E07 Comparing Texts 11+ Homework.pdf",
+      "sha256": "91e9855dc3cdc9bd260b900ece3ebc6729ab1fa23d8c3b11986781a04c980bd6"
+    },
+    {
+      "name": "Answer Pack Homework Y5T1E07 Comparing Texts 11+.pdf",
+      "sha256": "7d2be1a2ee099e8b3feb6b6cd25655d8cc8be574470cb3b37f3a2224ca2a7233"
+    },
+    {
+      "name": "ICE Y5T1E07 Comparing Texts.pdf",
+      "sha256": "cbc62961e24f9f04f46808567da7a6c69cb59ec1b233892282e9ea97dec39310"
+    }
+  ],
+  "verification": {
+    "liveModels": "Checked both catalogue entries, canonical and prepared readings, five stored PDFs and both signed-out refusals.",
+    "isolated": "Deployed Student source using ephemeral test identities and in-memory delivery adapters for live PDF bytes and video redirects. Desktop Chrome and Pixel 7 used the active frontend bundle with synthetic responses.",
+    "studentSource": "650c7ef17cf4788c2821b3da240a911a88398a8c",
+    "publicAssetSha256": "a71119e0dfca2cb57d20b95a9870fc4683b8c93bcf94bba39b58429d1b87777f",
+    "studentVariants": 2,
+    "desktopMobileCases": 4,
+    "pdfResponses": 8,
+    "videoRedirects": 2,
+    "homeworkKeyChecks": [
+      "requires password",
+      "wrong password rejected",
+      "authorised test viewer returns inline PDF"
+    ],
+    "iceDisplay": "One downloadable pupil sheet under During the lesson, without a separate teacher key.",
+    "checks": [
+      "PASS Student runtime Y5T1E07 full=3 video=1, password prompts, invalid rejection, valid access, document delivery selection, optional VR and locked access",
+      "PASS Student runtime Y5T1EE07 full=5 video=1, password prompts, invalid rejection, valid access, document delivery selection, optional VR and locked access",
+      "PASS Both stream variants, response headers and full requested hashes.",
+      "PASS Desktop Chrome Y5T1E07 rows=3 separate homework, protected answers, no account used",
+      "PASS Desktop Chrome Y5T1EE07 rows=5 separate homework, protected answers, no account used",
+      "PASS Pixel 7 Y5T1E07 rows=3 separate homework, protected answers, no account used",
+      "PASS Pixel 7 Y5T1EE07 rows=5 separate homework, protected answers, no account used"
+    ],
+    "recording": {
+      "duration": "21:28.222",
+      "captions": 439,
+      "chapters": 36,
+      "pauseIntervals": 32,
+      "clicks": 84,
+      "taskSlides": [
+        7,
+        14,
+        22,
+        34
+      ],
+      "total": 24
+    },
+    "selfMarkingTotal": 24,
+    "screenPal": "Both views use the same new unlisted video. ScreenPal player, pause and resume passed. Normalised English transcript matched the checked SRT. Both student video redirects passed isolated checks."
+  },
+  "runs": {
+    "inspect": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53005484095",
+    "rehearse": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53005620058",
+    "publish": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53009476409",
+    "verify": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53009629148",
+    "video": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53009731900",
+    "student": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53009808483"
+  },
+  "retirement": {
+    "publishTrigger": "17d4ef288aa2f3cad9d37a160d0a72480b9aadfa",
+    "otherStagingTriggers": "4e81edff45590c27c0ec390d38b5cd2848099daf",
+    "remainingStagingTriggers": 0
+  }
+}
