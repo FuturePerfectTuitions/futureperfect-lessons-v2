@@ -63,5 +63,10 @@
   ],
   "key": "nugoy/+8EmdmxbE6r8qZyvjHQkkkl2iCcA1oi9H5lbpzKe679bV9Tpx8KPICDCEwA8G+2cYwSkA6KIlLRz7jte1Eko5/kVlcniP+9LQWFrhYen0DVWNnr/IdG+q7MGFHAdDAyOAlzoNLARW0qsXg7eskhwlSg3PkOSbU8vypD+1jXGSJaMVMJ+ISO6j3GWcsKkjKLTdvVjTuv3qVo+3HKXF/7iAh6UVHGyVdNqNdjy5eeqrfDdpwoccf8cFCz8mE8g+sU7wOZiZNGCTBEO/LOZeQdXxw+REDbz9T0W0QkAoIJeQNdTlv7ZzcTZnQQwwVsx9yINr35N5SxPPoQgRJTXgmcbX1izoj9Syamr4nJJjxyc97cyDb0m6hAtizM6koMo9PUnLDyPnWT0Uf3dFJb1onvGADHGtnD+uqfd/n4MMmjwhCyJWWujAiuTSfnb0TUxkijlzEdKUFAXy/gRu+1/T+K0qadpvDp+01Uu6cgGRsZoZQ0suUgLiYvIPCWToL",
   "iv": "5fH8YUf5t0V8j6CQ",
-  "tag": "X3iev4VbnxW3SfR62Gj9KA=="
+  "tag": "X3iev4VbnxW3SfR62Gj9KA==",
+  "expected": {
+    "canonical": "8c0dd0adbc2f72bde5051ed8776cbfdd8f8784c52ba9255431b8e61a9977e60c",
+    "prepared": "bb8f64d15b6b5852cfd6b3884b90ee70fade9d72407253a9da17bc61487b838b"
+  },
+  "proof": "ee11e7ebc9b2bf0c4c6a5c5b0974a67c5ae0feda3ca7e23d7495ca22d50c78c7"
 }
