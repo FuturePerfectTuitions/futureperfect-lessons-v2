@@ -1,0 +1,104 @@
+{
+  "schema": "fpt.portal.evidence.year5-english-self-marking.v1",
+  "date": "2026-12-31",
+  "scope": "Year 5 English 06 only. Independent in-class work, immediate self-marking, guided explanations and aligned recording. Both English streams checked.",
+  "id": "Y5E7",
+  "views": [
+    "Y5T1E06",
+    "Y5T1EE06"
+  ],
+  "production": {
+    "canonicalRawSha256": "b2aaf5823e09f2ec45806ebd772f0c71241d17c12d236ac93368c9cf5cf3e57b",
+    "preparedSha256": "b44f251ef5f54f032ce68b73298959d96c9104dae464ba098094fbfb880af2e1",
+    "globalSha256": "114e9c2ec9a0c2f6a670f5c45977ffc63e2051a56c2ff1f703d6e3e2781a29ac",
+    "descriptionSha256": "e22d35888b19128421ccdaf39607356ab3543e478b33d9279006088d0a51e85e",
+    "videoUpdatedBothViews": true,
+    "oldObjectsRetained": true,
+    "homeworkUnchanged": true,
+    "vrUnchanged": true,
+    "studentDataAccessed": false,
+    "entitlementsChanged": false,
+    "anonymousLessonStatus": [
+      401,
+      401
+    ],
+    "productionWorkerChanged": false,
+    "activeIceKeyRemoved": true,
+    "protectedHomeworkKeys": 2
+  },
+  "documents": [
+    {
+      "name": "Homework Y5T1E06 Verbal Reasoning Homework.pdf",
+      "sha256": "ef57e98713e48ce52427cb1f3fa67ab1360806872cb38034c8f2c8d90defff10"
+    },
+    {
+      "name": "Answer Pack Homework Y5T1E06 Verbal Reasoning.pdf",
+      "sha256": "908a66215f454eb3549a1964c9be3c2ee3ea07e79823b21d8c1d3b230bb3f7dc"
+    },
+    {
+      "name": "Homework Y5T1E06 Verbal Reasoning 11+ Homework.pdf",
+      "sha256": "c872e80e7fcccc010e7c348cd4c82e469a771bd242edf3a7c04b54edb6a45a7e"
+    },
+    {
+      "name": "Answer Pack Homework Y5T1E06 Verbal Reasoning 11+.pdf",
+      "sha256": "f5c53cce20bba844edfeaecfd952560fa05433c70d14d55358dbe32048b474b2"
+    },
+    {
+      "name": "ICE Y5T1E06 Verbal Reasoning.pdf",
+      "sha256": "a59e1972d3b459d2c7739b8184a34df114eaa902f7c90d7419a7b2c5401714c3"
+    }
+  ],
+  "verification": {
+    "liveModels": "Checked both catalogue entries, canonical and prepared readings, five stored PDFs and both signed-out refusals.",
+    "isolated": "Deployed Student source using ephemeral test identities and in-memory delivery adapters for live PDF bytes and video redirects. Desktop Chrome and Pixel 7 used the active frontend bundle with synthetic responses.",
+    "studentSource": "650c7ef17cf4788c2821b3da240a911a88398a8c",
+    "publicAssetSha256": "a71119e0dfca2cb57d20b95a9870fc4683b8c93bcf94bba39b58429d1b87777f",
+    "studentVariants": 2,
+    "desktopMobileCases": 4,
+    "pdfResponses": 8,
+    "videoRedirects": 2,
+    "homeworkKeyChecks": [
+      "requires password",
+      "wrong password rejected",
+      "authorised test viewer returns inline PDF"
+    ],
+    "iceDisplay": "One downloadable pupil sheet under During the lesson, without a separate teacher key.",
+    "checks": [
+      "PASS Student runtime Y5T1E06 full=3 video=1, password prompts, invalid rejection, valid access, document delivery selection, optional VR and locked access",
+      "PASS Student runtime Y5T1EE06 full=5 video=1, password prompts, invalid rejection, valid access, document delivery selection, optional VR and locked access",
+      "PASS Both stream variants, response headers and full requested hashes.",
+      "PASS Desktop Chrome Y5T1E06 rows=3 separate homework, protected answers, no account used",
+      "PASS Desktop Chrome Y5T1EE06 rows=5 separate homework, protected answers, no account used",
+      "PASS Pixel 7 Y5T1E06 rows=3 separate homework, protected answers, no account used",
+      "PASS Pixel 7 Y5T1EE06 rows=5 separate homework, protected answers, no account used"
+    ],
+    "recording": {
+      "duration": "22:10.704",
+      "captions": 392,
+      "chapters": 36,
+      "pauseIntervals": 32,
+      "clicks": 84,
+      "taskSlides": [
+        8,
+        15,
+        23,
+        33
+      ]
+    },
+    "selfMarkingTotal": 24,
+    "screenPal": "Both views use the same new unlisted video. ScreenPal player, pause and resume passed. All normalised caption text matched the checked SRT. Both student video redirects passed isolated checks."
+  },
+  "runs": {
+    "inspect": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53003250709",
+    "rehearse": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53003318217",
+    "publish": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53004922434",
+    "verify": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53005002164",
+    "video": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53005072891",
+    "student": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53005157158"
+  },
+  "retirement": {
+    "publishTrigger": "3c3ebdd1902eff9f9131a1e1e36a86297db4e347",
+    "otherStagingTriggers": "a7ce65c5bbc1b505c9834eab7dcd7b12f0622cf6",
+    "remainingStagingTriggers": 0
+  }
+}
