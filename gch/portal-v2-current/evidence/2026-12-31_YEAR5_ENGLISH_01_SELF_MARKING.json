@@ -1,0 +1,72 @@
+{
+  "schema": "fpt.portal.evidence.year5-english-self-marking.v1",
+  "date": "2026-12-31",
+  "scope": "Year 5 English Lesson 1 only. Revised Settings ICE sheet with independent tasks and self-marking slides. Both lesson views use the same revised recording and description.",
+  "id": "Y5E2",
+  "views": [
+    "Y5T1E01",
+    "Y5T1EE01"
+  ],
+  "production": {
+    "canonicalRawSha256": "855f7c5ec0c111592f92919dae329b42242d8282aa580ac5cc30cc5017481cff",
+    "preparedSha256": "ccb3ecd0ec5c049f5933d60300959c38acf710e62be6c9d5d88c3c3abc86c44a",
+    "globalSha256": "2fe74122762ab59704b4ab59a922e7d88dc7fe6bbc0639dca4fce779ae347df2",
+    "descriptionSha256": "5ae64d326a796fa9d9307cbc7b8ba326b932aeeb7450f4602e40717a63fb498b",
+    "videoUpdatedBothViews": true,
+    "oldObjectsRetained": true,
+    "homeworkUnchanged": true,
+    "vrUnchanged": true,
+    "studentDataAccessed": false,
+    "entitlementsChanged": false,
+    "anonymousLessonStatus": [
+      401,
+      401
+    ],
+    "productionWorkerChanged": false,
+    "activeIceKeyRemoved": true,
+    "protectedHomeworkKeys": 1
+  },
+  "documents": [
+    {
+      "name": "Homework Y5T1E01 Settings Homework.pdf",
+      "sha256": "55b4bef31eab11ebd0929171b330bba7488f7ac5b3b0e47bc87b6e519dfba579"
+    },
+    {
+      "name": "Answer Pack Homework Y5T1E01 Settings.pdf",
+      "sha256": "c5b789ec65c690652d9d44f5a9106f89c681824336635fcbc34e27eeb9cff5fd"
+    },
+    {
+      "name": "ICE Y5T1E01 Settings.pdf",
+      "sha256": "c635453b0c0913e63c0ee9c033e89976b5042c2b72c3dfd72796182052b33105"
+    }
+  ],
+  "verification": {
+    "liveModels": "Both current catalogue entries, canonical lesson, current prepared lesson, signed-out route checks and three stored PDFs verified.",
+    "isolated": "Deployed Student source using ephemeral test identities and in-memory delivery adapters for live PDF bytes and video redirects. Desktop Chrome and Pixel 7 used the active frontend bundle with synthetic responses.",
+    "studentSource": "650c7ef17cf4788c2821b3da240a911a88398a8c",
+    "publicAssetSha256": "a71119e0dfca2cb57d20b95a9870fc4683b8c93bcf94bba39b58429d1b87777f",
+    "studentVariants": 2,
+    "desktopMobileCases": 4,
+    "pdfResponses": 6,
+    "videoRedirects": 2,
+    "homeworkKeyChecks": [
+      "requires password",
+      "wrong password rejected",
+      "authorised test viewer returns inline PDF"
+    ],
+    "iceDisplay": "One downloadable pupil sheet under During the lesson, without a separate teacher key."
+  },
+  "runs": {
+    "inspect": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52965936985",
+    "rehearse": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52966369927",
+    "publish": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52970092922",
+    "verify": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52970162905",
+    "video": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52970264064",
+    "student": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52970334961"
+  },
+  "retirement": {
+    "publishTrigger": "4dcae9c8b1a6d19066828e8b2d6920b172e4a7ec",
+    "otherStagingTriggers": "1eca7b0013023f4d3f1835cc0975cd75fc9c9b51",
+    "remainingStagingTriggers": 0
+  }
+}
