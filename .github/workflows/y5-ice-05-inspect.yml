@@ -1,0 +1,27 @@
+name: Year 5 English 05 ICE inspect
+on:
+  push:
+    branches: [ops/y5-ice-05-v2]
+    paths: [.github/workflows/y5-ice-05-inspect.yml]
+permissions:
+  contents: read
+concurrency:
+  group: portal-video-replacement
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1 && github.repository == 'FuturePerfectTuitions/futureperfect-lessons-v2'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: inspect verified in-class resources for Y5T1E05
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node ops/y5-ice/inspect.mjs inspect 05
