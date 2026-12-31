@@ -141,7 +141,7 @@
     "studentRuntimeSource": "650c7ef17cf4788c2821b3da240a911a88398a8c",
     "productionBindingsAndVersionsUnchanged": true
   },
-  "evidenceBoundary": "Both production catalogue entries, lesson records, student projections, protected flags, player URLs and all 12 PDFs were checked. All four anonymous requests were denied. The embedded videos played, paused and resumed at 1080p. Isolated tests used the deployed Student source, current redacted lesson models, synthetic sessions and test-only password and delivery adapters. Desktop and mobile tests used the live frontend build. No pupil login or pupil data was used.",
+  "evidenceBoundary": "Both production catalogue entries, lesson records, student projections, protected flags, player URLs and all 12 PDFs were checked. All four anonymous requests were denied. The embedded videos played, paused and resumed at 1080p. Isolated tests used the deployed Student source, current redacted lesson models, synthetic sessions and test-only password and delivery adapters. Desktop and mobile tests used the live frontend build. No pupil login or pupil data was used. A second test used the same pinned application code with the normal resource delivery and video redirect functions, the live PDFs in memory, actual HTTP file metadata, and the live video destinations. In this check only the storage, identity and password infrastructure were simulated. No synthetic token was sent to the production student API.",
   "runs": {
     "inspect": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52938035031",
     "meta": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52938134605",
@@ -149,6 +149,16 @@
     "publish": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52938795639",
     "video5": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52938974519",
     "video6": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52939076222",
-    "runtime": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52939224463"
+    "runtime": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52939224463",
+    "delivery": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/52940117432"
+  },
+  "deliveryVerification": {
+    "livePdfObjects": 12,
+    "testSessions": "isolated and synthetic only",
+    "standard": 4,
+    "withElevenPlus": 6,
+    "lessons": 2,
+    "totalPdfResponses": 20,
+    "match": "All PDF bytes, file names, media types and content dispositions match. Pupil sheets download, answer packs require the password and open inline. Both video redirects match the live prepared targets in both views."
   }
 }
