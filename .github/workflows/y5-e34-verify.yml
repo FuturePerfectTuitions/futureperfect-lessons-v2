@@ -1,0 +1,31 @@
+name: Verify both English lessons on live storage and in simulated desktop and mobile lessons
+on:
+  push:
+    branches: [ops/y5-english-03-04-20261231]
+    paths: [.github/workflows/y5-e34-verify.yml]
+permissions:
+  contents: read
+concurrency:
+  group: portal-video-replacement
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    if: github.run_attempt == 1
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify both English lessons on live storage and in simulated desktop and mobile lessons
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node ops/y5-english-03-04/verify.mjs
+      - name: Check public deployed interface using presentation metadata with simulated sessions
+        working-directory: ops/y5-english-03-04
+        run: |
+          npm install --no-audit --no-fund --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node render-check.mjs
