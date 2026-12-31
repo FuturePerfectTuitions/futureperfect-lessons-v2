@@ -1,0 +1,41 @@
+name: Validate standard and eleven plus lesson access using the deployed source in isolation
+on:
+  push:
+    branches: [ops/y5-english-03-04-20261231]
+    paths: [.github/workflows/y5-e34-runtime.yml]
+permissions:
+  contents: read
+concurrency:
+  group: portal-video-replacement
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    if: github.run_attempt == 1
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate standard and eleven plus lesson access using the deployed source in isolation
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node ops/y5-english-03-04/sanitise.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 650c7ef17cf4788c2821b3da240a911a88398a8c
+          path: pinned
+          persist-credentials: false
+          sparse-checkout: |
+            rebuild/student/src
+            rebuild/shared
+      - name: Exercise verified Student runtime using only ephemeral test identities and redacted lesson metadata
+        run: node ops/y5-english-03-04/synthetic.mjs
+      - name: Check public deployed interface using presentation metadata with simulated sessions
+        working-directory: ops/y5-english-03-04
+        run: |
+          npm install --no-audit --no-fund --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node render-check.mjs
