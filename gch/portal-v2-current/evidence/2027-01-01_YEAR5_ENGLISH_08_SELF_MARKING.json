@@ -1,0 +1,120 @@
+{
+  "schema": "fpt.portal.evidence.year5-english-self-marking.v1",
+  "date": "2027-01-01",
+  "scope": "Year 5 English 08 Advertising only. Independent ICE, immediate self-marking, guided explanations and aligned copyright-replacement recording. Both streams checked.",
+  "id": "Y5E11",
+  "views": [
+    "Y5T1E08",
+    "Y5T1EE08"
+  ],
+  "production": {
+    "canonicalRawSha256": "5c02f4a86e290f29ed8225b0ed6c4ec8c5216865d1051aebae09668c6a38b462",
+    "preparedSha256": "51d5037961041c2b934b6f7888727da96e1ea5d7c02de55ced764176bcffe2f9",
+    "globalSha256": "f677f8d2b0424d5ce685eb6ea30d2619d8e4e300ad567e5871a556b2c9cd36ce",
+    "descriptionSha256": "dfaeb8a3025ce3586c03ac0e2e0e215beda1eb37734c5e07aba47a0161d53374",
+    "videoUpdatedBothViews": true,
+    "oldObjectsRetained": true,
+    "newHomeworkAndICEVerified": true,
+    "vrUnchanged": true,
+    "studentDataAccessed": false,
+    "entitlementsChanged": false,
+    "anonymousLessonStatus": [
+      401,
+      401
+    ],
+    "productionWorkerChanged": false,
+    "protectedHomeworkKeys": 2
+  },
+  "documents": [
+    {
+      "name": "Homework Y5T1E08 Advertising Homework.pdf",
+      "sha256": "b0f11b26ec978c951cabff7028dbc20f9a00c6ef638aa4d5f08c7fe3300df515"
+    },
+    {
+      "name": "Answer Pack Homework Y5T1E08 Advertising.pdf",
+      "sha256": "faad120f799c8d8617c09a4ad6755f33aec6220aa07ba2a54394d4f1b702f853"
+    },
+    {
+      "name": "Homework Y5T1E08 Advertising 11+ Homework.pdf",
+      "sha256": "5d97b65087a6ada5992c1835ac7aff8237714f4303abb4d855d6e70a738391ee"
+    },
+    {
+      "name": "Answer Pack Homework Y5T1E08 Advertising 11+.pdf",
+      "sha256": "7a385f3f4488942b72e4713d97dd682a2c1540b93f956cda0014d1ba788e2c68"
+    },
+    {
+      "name": "ICE Y5T1E08 Advertising.pdf",
+      "sha256": "1563871a14e3a2a96d2b86a4b64803daa1a31622cdc8ea62655bdf3e5f8b9233"
+    }
+  ],
+  "verification": {
+    "liveModels": "Checked both catalogue entries, canonical and prepared readings, five stored PDFs, and both signed-out refusals.",
+    "isolated": "Deployed Student source with ephemeral test identities and in-memory delivery adapters for live PDF bytes and video redirects. Desktop Chrome and Pixel 7 exercised active frontend bundle with synthetic responses.",
+    "studentSource": "650c7ef17cf4788c2821b3da240a911a88398a8c",
+    "publicAssetSha256": "a71119e0dfca2cb57d20b95a9870fc4683b8c93bcf94bba39b58429d1b87777f",
+    "studentVariants": 2,
+    "desktopMobileCases": 4,
+    "pdfResponses": 8,
+    "videoRedirects": 2,
+    "homeworkKeyChecks": [
+      "requires password",
+      "wrong password rejected",
+      "authorised test viewer returns inline PDF"
+    ],
+    "iceDisplay": "One pupil sheet, no separate ICE key.",
+    "checks": [
+      "PASS Student runtime Y5T1E08 full=3 video=1, password prompts, invalid rejection, valid access, document delivery selection, optional VR and locked access",
+      "PASS Student runtime Y5T1EE08 full=5 video=1, password prompts, invalid rejection, valid access, document delivery selection, optional VR and locked access",
+      "PASS Both stream variants, response headers and full requested hashes.",
+      "PASS Desktop Chrome Y5T1E08 rows=3 separate homework, protected answers, no account used",
+      "PASS Desktop Chrome Y5T1EE08 rows=5 separate homework, protected answers, no account used",
+      "PASS Pixel 7 Y5T1E08 rows=3 separate homework, protected answers, no account used",
+      "PASS Pixel 7 Y5T1EE08 rows=5 separate homework, protected answers, no account used"
+    ],
+    "recording": {
+      "durationSeconds": 1406.748,
+      "captions": 445,
+      "captionTextExact": true,
+      "maximumCaptionTimeQuantizationMs": 1,
+      "decodedFrames": 35167,
+      "hostedResolution": "1920x1080",
+      "hostedToMasterMinAudioCorrelation": 0.991507518950456,
+      "maximumDownscaledFrameMeanAbsoluteError": 0.34243055555555557,
+      "taskSlides": [
+        10,
+        17,
+        26,
+        34
+      ],
+      "answerSlides": [
+        11,
+        18,
+        27,
+        35
+      ]
+    },
+    "selfMarkingTotal": 26,
+    "screenPal": "Single verified unlisted replacement video used by both views. Gateway timeout reconciled by hosted readback; no duplicate upload. Actual player play, pause, seek to final ICE and answers, resume, and uploaded caption readback passed."
+  },
+  "drive": {
+    "replacementFiles": 6,
+    "exactOriginalsOwnerOnlyArchived": 4,
+    "originalHashesVerified": true,
+    "vrFolderUnchanged": true,
+    "permissionsPreserved": true
+  },
+  "runs": {
+    "inspect": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53036789014",
+    "rehearse": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53139223478",
+    "publish": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53142570583",
+    "verify": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53142707497",
+    "video": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53142823482",
+    "student": "https://github.com/FuturePerfectTuitions/futureperfect-lessons-v2/actions/runs/53142934942"
+  },
+  "retirement": {
+    "publishTrigger": "6794b7ee609a93a2d3c3d565b8292b95e0c44499",
+    "otherStagingTriggers": "48e37a90e73813daa49500eef0af8bc27df4ea75",
+    "remainingStagingTriggers": 0
+  },
+  "paidGeneration": false
+}
