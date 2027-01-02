@@ -43,42 +43,7 @@ permissions:
   contents: read
 
 jobs:
-  # Verify the already published Step11 release at integration. Avoid a duplicate legacy deployment.
-  verify-published-ice:
-    if: github.event.before == '6a21bdd575c54895aa2e45396653f6864856b158'
-    runs-on: ubuntu-latest
-    timeout-minutes: 6
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Verify shared production composition and the released browser bundle
-        run: |
-          set -euo pipefail
-          git diff --exit-code --quiet a2ab0fe68653aaca1fb8a18086f419a8f0006979 HEAD -- worker scripts tests ops/deploy_current_worker_preserve.sh
-          grep -Fq 'main = "src/index-step11-year6-catalogue-boundary.js"' worker/wrangler.toml
-          grep -Fq 'index-step10-quiz-bridge.js' worker/src/index-step11-year6-catalogue-boundary.js
-          grep -Fq 'index-admin-tools.js' worker/src/index-step10-quiz-bridge.js
-          node tests/admin-superuser-static-verification.mjs
-          node tests/admin-student-manager-verification.mjs
-          node tests/admin-resource-replace-consistency-verification.mjs
-          node tests/cp12-quiz-redeem-v2.mjs
-          node tests/student-registration-verification.mjs
-          node tests/csv-subject-enrolment-verification.mjs
-          host='https://lessons.futureperfect.education'
-          curl -fsS "$host/?verify-current=$GITHUB_RUN_ID" -o /tmp/index.html
-          grep -Fq 'portal-D6ydxLvq.js' /tmp/index.html
-          curl -fsS "$host/assets/portal-D6ydxLvq.js" -o /tmp/app.js
-          echo "2f3a285d1f146bccc90bbc9eaeb1d20e653ae4a42b2958e04d6edf3ddc337fc0  /tmp/app.js" | sha256sum -c -
-          test "$(curl -sS -o /dev/null -w '%{http_code}' "$host/api/v2/student/home")" = 401
-          echo ICE_MAIN_AND_LIVE_BROWSER_PASS
-
   deploy:
-    if: github.event.before != '6a21bdd575c54895aa2e45396653f6864856b158'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

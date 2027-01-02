@@ -30,5 +30,13 @@
     "suites": 23,
     "tests": "Synthetic plain text and HTML rendering, print/no print and continuation, routing, manual sending, duplicate handling, access and protected routes. Decoded live Worker equals the tested build. No email sent."
   },
-  "unchanged": "Student records, permissions, history, internal identifiers, storage and downloaded file metadata. No canonical or prepared data edits."
+  "unchanged": "Student records, permissions, history, internal identifiers, storage and downloaded file metadata. No canonical or prepared data edits.",
+  "integration": {
+    "commit": "e31d69e89866cad38a72302d663ff369c81fadf7",
+    "mailByteComparisonRun": 53254330597,
+    "publicAssetComparisonRun": 53254330563,
+    "replaceResourceRegressionRun": 53254330548,
+    "authorityValidationRun": 53254330570,
+    "verified": "The main Worker build matched the running code. The public browser bundle matched its tested hash. No second release was required."
+  }
 }
