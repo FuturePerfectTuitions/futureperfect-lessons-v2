@@ -44,6 +44,46 @@ async function currentUser(env, userId) {
   return user && typeof user === 'object' ? user : null;
 }
 
+// This predicate controls monitoring only. It must never grant or deny access.
+export function regularStudent(userId, account, nowMs) {
+  if (!account || typeof account !== 'object' || /^(admin|trial)/i.test(userId)) return false;
+  if (account.isStaff || account.isDemo || account.isTest || account.disabled || account.deleted || account.active === false ||
+      account.isAdmin || account.superuser || account.trial === true || account.isTrial ||
+      account.trialDeletedAt || account.trialViews?.length ||
+      /admin|trial|staff|teacher|superuser|test|owner|tutor|demo/i.test([account.role, account.accountType, account.type].join(' '))) return false;
+  return !accountLocked(account, nowMs) &&
+    !accountLocked({ status:account.accountStatus, expires:account.expiresOn }, nowMs);
+}
+
+const LOGIN_SQL = `INSERT INTO portal_login_activity (portal_user_id_norm, first_observed_at, last_login_at)
+  VALUES (?, ?, ?)
+  ON CONFLICT(portal_user_id_norm) DO UPDATE SET last_login_at = excluded.last_login_at
+  WHERE last_login_at IS NULL OR last_login_at < excluded.last_login_at`;
+const GAP_SQL = `INSERT INTO portal_login_activity (portal_user_id_norm, first_observed_at, tracking_gap_at)
+  VALUES (?, ?, ?)
+  ON CONFLICT(portal_user_id_norm) DO UPDATE SET tracking_gap_at = excluded.tracking_gap_at
+  WHERE tracking_gap_at IS NULL OR tracking_gap_at < excluded.tracking_gap_at`;
+
+// Retry the idempotent write once, then signal an uncertain monitoring window.
+// A monitoring outage must never prevent a pupil from using the portal.
+export async function recordSuccessfulLogin(env, userId, nowMs) {
+  const id = norm(userId);
+  const timestamp = new Date(nowMs).toISOString();
+  for (const sql of [LOGIN_SQL, LOGIN_SQL, GAP_SQL]) {
+    try {
+      const result = await env.DB.prepare(sql).bind(id, timestamp, timestamp).run();
+      if (result?.success === true) return;
+    } catch {
+      // Never log identity, credentials, or database errors.
+    }
+  }
+  try {
+    await env.STUDENTS_KV.put(`login-gap:${id}`, timestamp);
+  } catch {
+    console.warn('PORTAL_LOGIN_ACTIVITY_UNAVAILABLE');
+  }
+}
+
 function requireRateDb(env) {
   if (!env?.DB || typeof env.DB.prepare !== 'function') throw new Error('ANSWER_RATE_STORE_UNAVAILABLE');
   return env.DB;
@@ -95,7 +135,7 @@ export function environmentAdapters(env, options = {}) {
       const user = await currentUser(env, userId);
       if (!user || !validFourCharacterPassword(user?.p)) return { ok: false };
       const valid = await timingSafeEqualText(String(password), String(user.p));
-      return valid ? { ok: true, userId } : { ok: false };
+      return valid ? { ok: true, userId, trackLogin: regularStudent(userId, user, now()) } : { ok: false };
     },
 
     async checkRateLimit({ sessionId }) {

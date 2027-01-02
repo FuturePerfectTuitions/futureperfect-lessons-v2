@@ -1,0 +1,133 @@
+name: Student login activity guarded production release
+on:
+  push:
+    branches: [feature/login-audit-student-20270102-routes]
+    paths: ['.github/workflows/login-audit-student-release.yml']
+permissions:
+  contents: read
+concurrency:
+  group: portal-v2-student-vr-hidden
+  cancel-in-progress: false
+env:
+  WRANGLER_VERSION: '4.136.1'
+  WRANGLER_SEND_METRICS: 'false'
+  BASE_COMMIT: e0f9545765c2f2afa17f659d91787d5703385dc7
+  SOURCE_COMMIT: 650c7ef17cf4788c2821b3da240a911a88398a8c
+  CURRENT_MODULE: aa5b276eca783c5d29bc13383f3fcea1a6e287af04be9ba0fc4f6180203fad5e
+  CONFIG: rebuild/student/wrangler.login-prod.toml
+  GUARD: ops/login-audit-student-release.mjs
+jobs:
+  release:
+    if: github.run_attempt == 1 && github.repository == 'FuturePerfectTuitions/futureperfect-lessons-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pin original release and require exactly the reviewed files
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/feature/login-audit-student-20270102-routes
+          test "$(date -u +%Y%m%d)" = 20270102
+          test "$(git rev-list -1 --parents HEAD)" = "$GITHUB_SHA $BASE_COMMIT"
+          git diff --exit-code --quiet "$SOURCE_COMMIT" "$BASE_COMMIT" -- rebuild/student rebuild/shared tests
+          export LC_ALL=C
+          diff -u <(printf '%s\n' .github/workflows/login-audit-student-release.yml "$GUARD" \
+            rebuild/student/src/lib/runtime.mjs rebuild/student/src/lib/runtime-adapters.mjs \
+            rebuild/student/test/login-activity.test.mjs | sort) \
+            <(git diff --no-renames --name-only "$BASE_COMMIT" HEAD | sort)
+          test ! -e "$CONFIG"
+          node --check "$GUARD"
+          node --check rebuild/student/src/lib/runtime.mjs
+          node --check rebuild/student/src/lib/runtime-adapters.mjs
+      - name: Test login behaviour and existing VR, Maths and trial flows without live credentials
+        run: |
+          set -euo pipefail
+          node --test rebuild/student/test/login-activity.test.mjs
+          node tests/vr-mastery-student-runtime.mjs
+          node tests/completed-l3-v2-quiz-runtime.mjs
+          node tests/cp12-l2-l3-quiz-runtime.mjs
+          node tests/trial-full-l2-quiz-runtime.mjs
+          git diff --exit-code --quiet HEAD
+      - name: Read current Student settings, verify exact production versions and check the D1 schema
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node "$GUARD" preflight
+      - name: Reproduce the deployed bundle and build the new Student Worker
+        run: |
+          set -euo pipefail
+          umask 077
+          dir="$RUNNER_TEMP/student-login-release"
+          mkdir "$dir/original"
+          git archive "$BASE_COMMIT" rebuild/shared rebuild/student | tar -x -C "$dir/original"
+          cp "$CONFIG" "$dir/original/$CONFIG"
+          (
+            cd "$dir/original"
+            npx --yes wrangler@"$WRANGLER_VERSION" deploy --dry-run --outdir "$dir/baseline" --config "$CONFIG" >"$dir/baseline.log" 2>&1
+          )
+          echo "$CURRENT_MODULE  $dir/baseline/index.js" | sha256sum -c -
+          npx --yes wrangler@"$WRANGLER_VERSION" deploy --dry-run --outdir "$dir/dryrun" --config "$CONFIG" >"$dir/dryrun.log" 2>&1
+          test -s "$dir/dryrun/index.js"
+          sha256sum "$dir/dryrun/index.js" | awk '{print $1}' > "$dir/dryhash"
+          test "$(cat "$dir/dryhash")" != "$CURRENT_MODULE"
+          for marker in '/api/v2/auth/login' 'INSERT INTO portal_login_activity' 'tracking_gap_at' '/api/v2/student/vr/eligibility' '/api/v2/student/vr/launch' '/api/v2/vr-bridge/redeem' '/api/v2/vr-bridge/validate' '/api/v2/vr-bridge/spark-eligibility' 'VR_STUDENT_RELEASE' 'VR_LOGOUT_RETRY' 'MATHS_11PLUS_QUIZ_L3_COMPLETED' 'completed-l3' 'trialDemo'; do
+            grep -Fq "$marker" "$dir/dryrun/index.js"
+          done
+          echo "STUDENT_LOGIN_BUNDLE_PASS module=$(cat "$dir/dryhash")"
+      - name: Recheck production and publish only the Student Worker with existing bindings
+        id: publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir="$RUNNER_TEMP/student-login-release"
+          git diff --exit-code --quiet HEAD
+          node "$GUARD" recheck
+          npx --yes wrangler@"$WRANGLER_VERSION" deploy --config "$CONFIG" --keep-vars --message 'Observe successful ordinary student logins for inactivity checks' > "$dir/deploy.log" 2>&1
+      - name: Compare deployed code, all bindings, routes, services and Worker versions
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 8); do
+            if node "$GUARD" post; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - name: Public unauthenticated and denied-origin regressions
+        run: |
+          set -euo pipefail
+          base=https://lessons.futureperfect.education
+          probe() { local expected="$1" path="$2"; shift 2; local actual; actual=$(curl -sS -D "$RUNNER_TEMP/student-login-release"/probe.headers -o "$RUNNER_TEMP/student-login-release"/probe.json -w '%{http_code}' "$base$path" "$@"); test "$actual" = "$expected"; if [[ "$path" != *'/vr/'* && "$path" != *'/vr-bridge/'* ]]; then grep -qi '^x-fpt-cp9-browser-facade: service-binding' "$RUNNER_TEMP/student-login-release"/probe.headers; fi; echo "PROBE_PASS $path $actual"; }
+          probe 401 /api/v2/student/home
+          probe 401 /api/v2/student/quiz/eligibility
+          probe 401 /api/v2/student/quiz/launch -X POST -H "Origin: $base" -H 'Content-Type: application/json' --data '{}'
+          probe 403 /api/v2/student/quiz/launch -X POST -H 'Origin: https://evil.example' -H 'Content-Type: application/json' --data '{}'
+          probe 400 /api/v2/auth/login -X POST -H "Origin: $base" -H 'Content-Type: application/json' --data '{}'
+          probe 401 /api/v2/student/lessons/Y5E1
+          probe 200 /api/v2/student/vr/eligibility
+          jq -e '.eligible==false' "$RUNNER_TEMP/student-login-release"/probe.json >/dev/null
+          probe 403 /api/v2/student/vr/launch -X POST -H "Origin: $base" -H 'Content-Type: application/json' --data '{}'
+          probe 401 /api/v2/vr-bridge/redeem -X POST -H 'Content-Type: application/json' --data '{}'
+          probe 401 /api/v2/vr-bridge/validate -X POST -H 'Content-Type: application/json' --data '{}'
+          probe 401 /api/v2/vr-bridge/spark-eligibility -X POST -H 'Content-Type: application/json' --data '{}'
+          jq -e '.eligible==false' "$RUNNER_TEMP/student-login-release"/probe.json >/dev/null
+          status=$(curl -sS -o "$RUNNER_TEMP/student-login-release"/legacy-quiz.json -w '%{http_code}' 'https://fpt-portal-v2-worker.futureperfectlessons.workers.dev/api/v1/quiz-bridge/redeem' -X POST -H 'Content-Type: application/json' --data '{"code":"invalid"}')
+          test "$status" = 401
+          echo PUBLIC_UNAUTHENTICATED_PROBES_PASS
+      - name: Clear temporary build files and production settings
+        if: always()
+        run: |
+          rm -f -- "$CONFIG"
+          rm -rf -- "${RUNNER_TEMP:?}/student-login-release"
