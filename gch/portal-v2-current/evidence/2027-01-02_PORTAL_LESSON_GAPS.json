@@ -1,0 +1,26 @@
+{
+  "schema": "fpt.portal.lesson-release-gap-alert.v1",
+  "date": "2027-01-02",
+  "supersedes": "The monthly sign-in report and its data collection are retired. Historic monitoring tables have not been erased.",
+  "student": {
+    "source": "ef026a8152cc68d12954a23286fccda7880f0878",
+    "worker": "fpt-portal-v2-rebuild-student-prod",
+    "version": "8dfb9315-eaa3-4a41-a734-4f5b19b2a16c",
+    "moduleSHA256": "aa5b276eca783c5d29bc13383f3fcea1a6e287af04be9ba0fc4f6180203fad5e",
+    "releaseRun": 53282217479,
+    "verified": "Ordinary login timestamp writes removed. Six new tests, four existing regression suites, previous known-good byte comparison, unchanged binding checks and signed-out probes passed. Learning history, authentication and permissions unchanged."
+  },
+  "monitor": {
+    "worker": "fpt-portal-inactivity",
+    "privateRepository": "futureperfect-11plus-practice",
+    "privatePath": "portal-inactivity",
+    "source": "7c457cb31a38e89b47e2667989d67b9cdc6b8382",
+    "clock": "One timer per pupil, independent of year or stream. Check deadlines every minute using Europe/London. During August neither check nor send. Resume July time in September. Scan on an approaching deadline and otherwise every six hours. Refresh the live roster and send history before claiming any alert.",
+    "sourceOfTruth": "Latest successful parent lesson-release send recorded in STUDENTS_KV by normalised pupil ID, across upcoming, ongoing and completed lessons. The record indicates the mail provider accepted the message. Siblings do not share timers. A new successful send starts a new window. Exclude trials, expired, disabled, test and staff accounts. Exclude failed, explicitly redirected or test sends. Keep production test routing disabled.",
+    "noReceipt": "Where there is no recorded release, use the later of recorded account creation or earliest assignment. If both are absent, start at first verified observation. Identify pupils with no recorded send separately.",
+    "delivery": "At 21 counted days, ask the owner whether access should be removed. Batch simultaneous alerts and claim each pupil and window once in D1. No reminders for an already claimed gap. Never auto-delete or change access. Check ambiguous delivery without automatic resubmission.",
+    "tests": "21 passing tests. UK summer and winter clocks, August pause, siblings, assignment dates, new accounts, rearming, concurrent claims, incomplete reads and ambiguous provider receipt.",
+    "version": "f6fec83b-3935-4d7c-b9b4-3a70817a46d2",
+    "releaseChecks": "Verified production restrictions preserve the owner-only address allowlist. No public endpoint. Trigger and deployed version read back in the check workflow. First acceptance readback can lag scheduler changes."
+  }
+}

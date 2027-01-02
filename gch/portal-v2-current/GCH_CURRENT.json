@@ -1190,9 +1190,16 @@
   },
   "studentLoginActivity": {
     "date": "2027-01-02",
-    "status": "DEPLOYED_AND_VERIFIED",
+    "status": "SUPERSEDED",
     "evidence": "gch/portal-v2-current/evidence/2027-01-02_PORTAL_LOGIN_ACTIVITY.json",
-    "studentSource": "ef215b5d7983a5b9b51a2f06cb191e0e08d984f5",
-    "rule": "Preserve successful ordinary pupil sign-in tracking in Student releases. Never use inferred historical inactivity to change access. The separate monthly review is restricted to the owner."
+    "supersededBy": "gch/portal-v2-current/evidence/2027-01-02_PORTAL_LESSON_GAPS.json",
+    "rule": "The login-activity monitor was retired on the same day. Keep the latest Student sign-in behaviour without timestamp tracking."
+  },
+  "lessonEmailGapAlert": {
+    "date": "2027-01-02",
+    "status": "DEPLOYED_AND_VERIFIED",
+    "evidence": "gch/portal-v2-current/evidence/2027-01-02_PORTAL_LESSON_GAPS.json",
+    "studentSource": "ef026a8152cc68d12954a23286fccda7880f0878",
+    "rule": "Review active non-trial logins only after 21 days without a recorded lesson-release email to a parent, with August paused. No automatic access change."
   }
 }
