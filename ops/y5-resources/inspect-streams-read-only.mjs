@@ -6,7 +6,7 @@ export const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const sort=x=>Array.isArray(x)?x.map(sort):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,sort(x[k])])):x;
 export const stable=x=>JSON.stringify(sort(x));
 export function guard(ok,code){if(!ok)throw new Error(code)}
-export const views=['english-year5','english-year5-11plus'];
+export const views=['english-year4','english-year4-11plus'];
 
 export function checkIdentity(spec,c,p,global){
  guard(c.active && c.subject==='english' && c.lessonId===spec.id && p.lessonId===spec.id &&
@@ -37,7 +37,7 @@ export function matches(spec,global){
    // Legacy catalogue rows may omit the display code. Candidate selection is never proof.
    const fallback=rows.filter(r=>!r.displayLessonId&&r.title?.trim().toLowerCase()===spec.driveTopic.toLowerCase());
    const selected=hits.length?hits:fallback;
-   const found=selected.length===1&&/^Y5E[0-9]+$/.test(selected[0].lessonId);
+   const found=selected.length===1&&/^Y4E[0-9]+$/.test(selected[0].lessonId);
    return {view:v,code:spec.codes[i],count:selected.length,by:hits.length?'display':'title-only',id:found?selected[0].lessonId:null,fields:fields(rows[0])};
  });
 }
@@ -76,14 +76,13 @@ export function describe(c,p){
       else files.push({key,canonical:[ref],rows:[]});
    }
    for(const [k,val]of Object.entries(x)){
-     if(/^vr($|[A-Z_-])/.test(k)||/^verbalReasoning/i.test(k))continue;
      guard(/^[A-Za-z0-9_.-]{1,90}$/.test(k),'UNEXPECTED_FIELD');
      walk(val,path?path+'.'+k:k);
    }
  }
  walk(c,'');
  for(const [index,row]of p.resources.entries()){
-   if(vr(row)||!row.objectKey)continue;
+   if(!row.objectKey)continue;
    const key=safeKey(row.objectKey);
    const f=files.find(r=>r.key===key)||{key,canonical:[],rows:[]};
    if(!files.includes(f))files.push(f);
@@ -93,7 +92,7 @@ export function describe(c,p){
  const pairs=x=>(x||[]).map(r=>({fields:fields(r),pairId:/^[a-zA-Z0-9_-]{1,70}$/.test(r.pairId||'')?r.pairId:null}));
  return {files,layout:{core:fields(c.core),phase11:fields(c.phase11Resources),elevenPlus:fields(c.phase11Resources?.elevenPlus),
   corePairs:pairs(c.core?.homeworks),plusPairs:pairs(c.phase11Resources?.elevenPlus?.homeworks),
-  nonFile:p.resources.filter(r=>!vr(r)&&!r.objectKey).map(r=>({type:r.type,fields:fields(r),group:r.presentationGroup})),
+  nonFile:p.resources.filter(r=>!r.objectKey).map(r=>({type:r.type,fields:fields(r),group:r.presentationGroup})),
   resourceCount:p.resourceCount,totalRows:p.resources.length,vrRows:p.resources.filter(vr).length}};
 }
 export function vrHash(c,p){
@@ -147,7 +146,7 @@ guard(paths.length===1,'ENTRY');
 const asset=await fetch(paths[0],{redirect:'manual'});guard(asset.ok,'JS');const js=await asset.text();
 const active=paths[0].pathname==='/assets/portal-D6ydxLvq.js'&&sha(js)==='2f3a285d1f146bccc90bbc9eaeb1d20e653ae4a42b2958e04d6edf3ddc337fc0'&&js.includes('core-prelesson')&&js.includes('Protected Answer Pack');
 const versions=await Promise.all([parent,student,browser].map(async service=>{const v=JSON.parse(await read('/workers/scripts/'+service+'/deployments')).result.deployments[0].versions;guard(v.length===1&&v[0].percentage===100,'SPLIT');return v[0].version_id;}));
-guard(arrayEq(versions,['267abf02-281a-4b92-af14-27af6e145246','36ac9fc0-761d-4f1e-8bc1-69f8a8324391','46b70317-10c5-4896-97a9-461a576d0f5b']),'CURRENT_DEPLOYMENT_DRIFT');
+guard(arrayEq(versions,['267abf02-281a-4b92-af14-27af6e145246','8dfb9315-eaa3-4a41-a734-4f5b19b2a16c','46b70317-10c5-4896-97a9-461a576d0f5b']),'CURRENT_DEPLOYMENT_DRIFT');
 const surf={versions,asset:paths[0].pathname,ice:active,hash:sha(js)};
 
 guard(active,'ACTIVE_FRONTEND');
@@ -168,21 +167,21 @@ async function route(id,view){
  return res.status;
 }
 
-const scope = [["23","Y5T3E23","Y5T3EE23","Learning and Performing a Poem"],["16","Y5T2E16","Y5T2EE16","Conjunctions"]];
+const scope = [["11","Y4T2E11","Y4T2EE11","Term Starter"]];
 const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const stableGlobal=await resolve('global');
 const g=stableGlobal.payload;
 const result=[];
 const homeworkKey=(row)=>row.rows.some(r=>/homework|answer.?pack|answer.?key/i.test([r.type,r.group,r.name].join(' ')))||row.canonical.some(r=>/homework|answer.?pack|answer.?key/i.test([r.at,r.name].join(' ')));
 const poster=(row)=>row.canonical.some(r=>r.at==='core.otherResources.0'&&/display posters/i.test(r.name||''));
-const relevant=(row,lesson)=>lesson==='23'?homeworkKey(row):lesson==='16'&&poster(row);
+const relevant=(row,lesson)=>homeworkKey(row)||row.rows.some(r=>vr({presentationGroup:r.group,type:r.type})||/ice|prelesson|\.pdf$/i.test([r.type,r.group,r.name].join(' ')))||row.canonical.some(r=>/vr|verbalreasoning|ice|prelesson|\.pdf$/i.test([r.at,r.name].join(' ')));
 for (const [lesson,normal,plus,title] of scope) {
  try {
   const targetCodes=[normal,plus];
   const found=[];
   for(const [view,cat] of Object.entries(g.catalogues??{})){
-    if(!/^english-year5(?:-11plus)?$/.test(view))continue;
-    const expectedCode=view==='english-year5-11plus'?plus:normal;
+    if(!/^english-year4(?:-11plus)?$/.test(view))continue;
+    const expectedCode=view==='english-year4-11plus'?plus:normal;
     guard(Array.isArray(cat.lessons),'CATALOGUE');
     // A title-only hit is never accepted without canonical display-id validation.
     const exact=cat.lessons.filter(x=>targetCodes.includes(x.displayLessonId));
@@ -194,12 +193,12 @@ for (const [lesson,normal,plus,title] of scope) {
   guard(found.length>0,'NO_MATCH');
   const records=[];
   for(const id of new Set(found.map(r=>r.row.lessonId))){
-    guard(/^Y5E[0-9]+$/.test(id),'CANONICAL_ID_PATTERN');
+    guard(/^Y4E[0-9]+$/.test(id),'CANONICAL_ID_PATTERN');
     const [raw,prepared]=await Promise.all([kv(lessons,'lesson:'+id),resolve('lesson:'+id)]);
     const c=JSON.parse(raw),p=prepared.payload;
     guard(c.active&&c.lessonId===id&&c.subject==='english'&&p.lessonId===id,'CANONICAL_IDENTITY');
     const actualViews=g.lessonToViews?.[id];
-    guard(Array.isArray(actualViews)&&actualViews.length&&actualViews.every(v=>/^english-year5(?:-11plus)?$/.test(v)),'VIEW_SET_UNEXPECTED');
+    guard(Array.isArray(actualViews)&&actualViews.length&&actualViews.every(v=>/^english-year4(?:-11plus)?$/.test(v)),'VIEW_SET_UNEXPECTED');
     const scoped=found.filter(x=>x.row.lessonId===id);
     guard(stable(actualViews.slice().sort())===stable(scoped.map(x=>x.view).sort()),'VIEW_MAP_DISAGREEMENT');
     for(const r of scoped){
@@ -209,20 +208,20 @@ for (const [lesson,normal,plus,title] of scope) {
     for(const f of d.files){
       const {key,...refs}=f;
       for(const r of [...refs.canonical,...refs.rows])guard(!r.name||(!/[\\/\x00-\x1f]/.test(r.name)&&r.name.length<=250),'INVALID_NAME');
-      material.push({...refs,keyHash:sha(key),file:relevant(f,lesson)?await fileProof(key):null,verifiedHomeworkOrKey:lesson==='23'&&homeworkKey(f),verifiedPoster:lesson==='16'&&poster(f)});
+      material.push({...refs,keyHash:sha(key),file:relevant(f,lesson)?await fileProof(key):null,verifiedHomeworkOrKey:homeworkKey(f),verifiedVr:f.rows.some(r=>vr({presentationGroup:r.group,type:r.type}))||f.canonical.some(r=>/vr|verbalreasoning/i.test(r.at))});
     }
     const routes=await Promise.all(scoped.map(async r=>({view:r.view,displayId:c.displayIds[r.view],catalogueDisplayId:r.row.displayLessonId??null,method:r.by,signedOut:await route(id,r.view)})));
     const [afterRaw,afterPrepared]=await Promise.all([kv(lessons,'lesson:'+id),resolve('lesson:'+id)]);
     guard(sha(raw)===sha(afterRaw)&&stable(prepared.pointer)===stable(afterPrepared.pointer),'LESSON_DRIFT');
-    records.push({canonicalLessonId:id,title:c.title,actualViews,routes,canonicalSha256:sha(raw),preparedSha256:prepared.pointer.current.sha256,layout:d.layout,resources:material,vrDigest:vrHash(c,p),videoDigest:filmHash(c,p)});
+    records.push({canonicalLessonId:id,title:c.title,actualViews,routes,canonicalSha256:sha(raw),preparedSha256:prepared.pointer.current.sha256,layout:d.layout,resources:material,vrDigest:vrHash(c,p),videoDigest:filmHash(c,p),screenPalIds:[...new Set([...screenPalIds(c),...screenPalIds(p)].map(r=>r.id))].sort()});
   }
   result.push({lesson,requestedCodes:targetCodes,status:'VERIFIED',records});
  } catch(e){result.push({lesson,status:'WAITING',reason:typeof e?.message==='string'&&/^[A-Z0-9_]{1,80}$/.test(e.message)?e.message:'INTERNAL_INSPECTION_ERROR'});}
 }
 const afterGlobal=await resolve('global');
 guard(stable(stableGlobal.pointer)===stable(afterGlobal.pointer),'GLOBAL_DRIFT');
-const receipt={schema:'fpt.portal.year5.stream-evidence.v1',utc:new Date().toISOString(),runId:process.env.GITHUB_RUN_ID,head:process.env.GITHUB_SHA,readOnly:true,chain,surface:{hash:surfaceHash,assetHash:surf.hash,versionIds:surf.versions},globalSha256:stableGlobal.pointer.current.sha256,results:result};
-const pub="-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAkpb+0Xlb9B7WA/gHcal9\nbYHEnD3a5rTzTr94rZMcxmvxJWtdJnCPe5ngnXfmrtkai0p0AOIucnZK9yqJlP5b\nl1XNHDge+LWmVmlpYzsbSzL36CIIBnuzstTSHNFr+fQPd4QVyaGAgSypdD7ykrnc\nsuoV35Qni2fxGBzvqhR3TFdZSVvAUiKb6/YN1kQ0eCWQOxMEDyRRYjs8HMGZYWop\nAKOtiTBM7UzERfvZGl7tXsqfdXv6wboN1p4hyXpWpfdsgekAye/WZkYKpGP6U7R+\nzqFxD0nl0LEVRPI2RjXYwEYHkCQNpvh6T9+i2b2u/V/uSyu5pm4g24Lz7lrizEDy\nVDRS8bbTBBbmcVFZ/nFKq2exyUeh7dpLDAnjXmj1G0RoXk1299vVy+cB4GtssxWV\nXQOiYEYUkbXEWUSCPaNHlv090Se3XuRko/2HoKzh9QbwUl53u1g6NUxsQj+ygaK/\nx+ycWVKbpi1esWTAGqOeA6UcjAvJbjWj61GYbp0m8uZZAgMBAAE=\n-----END PUBLIC KEY-----\n";
+const receipt={schema:'fpt.portal.year4.term-starter.stream-evidence.v1',utc:new Date().toISOString(),runId:process.env.GITHUB_RUN_ID,head:process.env.GITHUB_SHA,readOnly:true,chain,surface:{hash:surfaceHash,assetHash:surf.hash,versionIds:surf.versions},globalSha256:stableGlobal.pointer.current.sha256,results:result};
+const pub="-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAxbDuGVGw0SSuATme8uzq\n9zY0uCj+detFIE6nyDflYh8wSnphovIGzmAWZC/O5pNr7kaeHtDfv88DKU48QdYi\nIOusFVfihEOGA6ZaQ9EiPAlEtH559qd4HtITF84/Fab63te0p1vkXMwqzlBCmgGl\nJUrtadowF25YFnD2W24MQ4uWx2oN3d1WtFLN+UiFW2v22dlg7Y5oJn31+hS3hbRx\nzvpaRcJU5AMWp2yjpt3239eqbPB8DMJuQKhsllcyJA/TK3j6iIb2NWX4/WrZv22T\n+/5A99ptsYjeilV5487wsu+QJURdlX+N0vPDNDl7+qAslZld+Lwwb7jLqKtfTMKX\ni15279V0+tK4X2uOY4KO1GNxrdaqgYfgjbKYCrR8i+O9W1qHrWWWkfCuuwuxL0wg\nLvbroEI0cYsNTe4o6TC73+NmrlCD/XJCS8+pDVEUIR2bGBkmCcO0qUSnhgeByj3G\noHDo1MeEoYXzwU46Q5YdMvkBqptpUs8ZRcP8f0OggFo3AgMBAAE=\n-----END PUBLIC KEY-----\n";
 const aes=randomBytes(32),iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',aes,iv);
 const ciphertext=Buffer.concat([cipher.update(Buffer.from(JSON.stringify(receipt))),cipher.final()]);
 const envelope={schema:'fpt.encrypted-evidence.v1',key:publicEncrypt({key:pub,padding:constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},aes).toString('base64'),iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),ciphertext:ciphertext.toString('base64')};

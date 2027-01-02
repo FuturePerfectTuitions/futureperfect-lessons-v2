@@ -1,0 +1,33 @@
+name: Scoped read-only lesson stream evidence
+on:
+  push:
+    branches: [ops/y5-stream-evidence-20270101]
+    paths: [.github/workflows/y5-stream-evidence-20270101.yml]
+permissions:
+  contents: read
+concurrency:
+  group: portal-video-replacement
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.run_attempt == 1 && github.repository == 'FuturePerfectTuitions/futureperfect-lessons-v2'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read current route and resource evidence only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node ops/y5-resources/inspect-streams-read-only.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-stream-evidence
+          path: route-evidence.encrypted.json
+          retention-days: 1
+          if-no-files-found: error
