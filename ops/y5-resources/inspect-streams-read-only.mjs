@@ -145,8 +145,9 @@ const html=await fetch(dom+'/?check='+Date.now(),{redirect:'manual'});guard(html
 const paths=[...(await html.text()).matchAll(/<script[^>]+src=['"]([^'"]+)['"]/gi)].map(x=>new URL(x[1],dom)).filter(url=>url.origin===dom&&/^\/assets\/portal-[\w-]+\.js$/.test(url.pathname));
 guard(paths.length===1,'ENTRY');
 const asset=await fetch(paths[0],{redirect:'manual'});guard(asset.ok,'JS');const js=await asset.text();
-const active=js.includes('core-ice')&&js.includes('During the lesson')&&js.includes('ICE Sheets (In-Class Exercises)')&&js.includes('data-answer=')&&js.includes('Protected Answer Pack')&&js.includes('core-prelesson')&&js.includes('elevenplus-homework');
+const active=paths[0].pathname==='/assets/portal-D6ydxLvq.js'&&sha(js)==='2f3a285d1f146bccc90bbc9eaeb1d20e653ae4a42b2958e04d6edf3ddc337fc0'&&js.includes('core-prelesson')&&js.includes('Protected Answer Pack');
 const versions=await Promise.all([parent,student,browser].map(async service=>{const v=JSON.parse(await read('/workers/scripts/'+service+'/deployments')).result.deployments[0].versions;guard(v.length===1&&v[0].percentage===100,'SPLIT');return v[0].version_id;}));
+guard(arrayEq(versions,['267abf02-281a-4b92-af14-27af6e145246','36ac9fc0-761d-4f1e-8bc1-69f8a8324391','46b70317-10c5-4896-97a9-461a576d0f5b']),'CURRENT_DEPLOYMENT_DRIFT');
 const surf={versions,asset:paths[0].pathname,ice:active,hash:sha(js)};
 
 guard(active,'ACTIVE_FRONTEND');
@@ -167,12 +168,14 @@ async function route(id,view){
  return res.status;
 }
 
-const scope = [["01","Y5T1E01","Y5T1EE01","Descriptive Writing Settings and Atmosphere"],["02","Y5T1E02","Y5T1EE02","Figures of Speech and comprehension"],["03","Y5T1E03","Y5T1EE03","Non Chronological Report Writing"],["04","Y5T1E04","Y5T1EE04","Punctuation Quiz, Verbal Reasoning and Comprehension"],["05","Y5T1E05","Y5T1EE05","Instructional reports"],["06","Y5T1E06","Y5T1EE06","Verbal Reasoning"],["08","Y5T1E08","Y5T1EE08","Advertising"]];
+const scope = [["23","Y5T3E23","Y5T3EE23","Learning and Performing a Poem"],["16","Y5T2E16","Y5T2EE16","Conjunctions"]];
 const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const stableGlobal=await resolve('global');
 const g=stableGlobal.payload;
 const result=[];
-const relevant=(row)=>row.rows.some(r=>/homework|answer.?pack|answer.?key/i.test([r.type,r.group,r.name].join(' ')))||row.canonical.some(r=>/homework|answer.?pack|answer.?key/i.test([r.at,r.name].join(' ')));
+const homeworkKey=(row)=>row.rows.some(r=>/homework|answer.?pack|answer.?key/i.test([r.type,r.group,r.name].join(' ')))||row.canonical.some(r=>/homework|answer.?pack|answer.?key/i.test([r.at,r.name].join(' ')));
+const poster=(row)=>row.canonical.some(r=>r.at==='core.otherResources.0'&&/display posters/i.test(r.name||''));
+const relevant=(row,lesson)=>lesson==='23'?homeworkKey(row):lesson==='16'&&poster(row);
 for (const [lesson,normal,plus,title] of scope) {
  try {
   const targetCodes=[normal,plus];
@@ -206,7 +209,7 @@ for (const [lesson,normal,plus,title] of scope) {
     for(const f of d.files){
       const {key,...refs}=f;
       for(const r of [...refs.canonical,...refs.rows])guard(!r.name||(!/[\\/\x00-\x1f]/.test(r.name)&&r.name.length<=250),'INVALID_NAME');
-      material.push({...refs,keyHash:sha(key),file:relevant(f)?await fileProof(key):null,verifiedHomeworkOrKey:relevant(f)});
+      material.push({...refs,keyHash:sha(key),file:relevant(f,lesson)?await fileProof(key):null,verifiedHomeworkOrKey:lesson==='23'&&homeworkKey(f),verifiedPoster:lesson==='16'&&poster(f)});
     }
     const routes=await Promise.all(scoped.map(async r=>({view:r.view,displayId:c.displayIds[r.view],catalogueDisplayId:r.row.displayLessonId??null,method:r.by,signedOut:await route(id,r.view)})));
     const [afterRaw,afterPrepared]=await Promise.all([kv(lessons,'lesson:'+id),resolve('lesson:'+id)]);
@@ -219,7 +222,7 @@ for (const [lesson,normal,plus,title] of scope) {
 const afterGlobal=await resolve('global');
 guard(stable(stableGlobal.pointer)===stable(afterGlobal.pointer),'GLOBAL_DRIFT');
 const receipt={schema:'fpt.portal.year5.stream-evidence.v1',utc:new Date().toISOString(),runId:process.env.GITHUB_RUN_ID,head:process.env.GITHUB_SHA,readOnly:true,chain,surface:{hash:surfaceHash,assetHash:surf.hash,versionIds:surf.versions},globalSha256:stableGlobal.pointer.current.sha256,results:result};
-const pub="-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA8XTKQRB53l5SMPz8zOoy\n7DzG25bkMBeKgMZWLFv+Ad4Lqj4l6XSmIMqSVxiakbZzuSseeo4DlbSd0kNZCfVz\nDHenbHaD6j6HmxCbGrcitONILcGW4Jks7DMZdo9Ca6IWydb0Q///7LxIIWJMDIb9\n+IypbCbeprQGYtgThQKG177wyowxWhVmf/AX7ko1eheEjgfNXBqGnSg4gANYvtS9\nlGdkD2C93dicjjdP0iHr4hXb0vNdZZELqg7OdvGKIUoKmO7xiHEnbOMl/qdEhkXW\nYToJTvoP046HVh0cvc48vGh7CQ/6mYIB5sQmkx0hm1UHcD2qEjqBF4ptZT7bKb9t\nWf86tmboM3eA7XxLPeQRasqdOG8yBueWZfAnUm00tclVqZht6GUaJ75uhvVKhkqG\nDinErkiyJvzVqxu9E8kV7vpxxeH85PqhrBpTY9UP9RkPtd+9XzvCQfAxo9a8Jshm\nlvWdDfpzKjsCnQwtDZltpEBsRXTHF4oGv/vr1E82qh0PAgMBAAE=\n-----END PUBLIC KEY-----\n";
+const pub="-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAkpb+0Xlb9B7WA/gHcal9\nbYHEnD3a5rTzTr94rZMcxmvxJWtdJnCPe5ngnXfmrtkai0p0AOIucnZK9yqJlP5b\nl1XNHDge+LWmVmlpYzsbSzL36CIIBnuzstTSHNFr+fQPd4QVyaGAgSypdD7ykrnc\nsuoV35Qni2fxGBzvqhR3TFdZSVvAUiKb6/YN1kQ0eCWQOxMEDyRRYjs8HMGZYWop\nAKOtiTBM7UzERfvZGl7tXsqfdXv6wboN1p4hyXpWpfdsgekAye/WZkYKpGP6U7R+\nzqFxD0nl0LEVRPI2RjXYwEYHkCQNpvh6T9+i2b2u/V/uSyu5pm4g24Lz7lrizEDy\nVDRS8bbTBBbmcVFZ/nFKq2exyUeh7dpLDAnjXmj1G0RoXk1299vVy+cB4GtssxWV\nXQOiYEYUkbXEWUSCPaNHlv090Se3XuRko/2HoKzh9QbwUl53u1g6NUxsQj+ygaK/\nx+ycWVKbpi1esWTAGqOeA6UcjAvJbjWj61GYbp0m8uZZAgMBAAE=\n-----END PUBLIC KEY-----\n";
 const aes=randomBytes(32),iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',aes,iv);
 const ciphertext=Buffer.concat([cipher.update(Buffer.from(JSON.stringify(receipt))),cipher.final()]);
 const envelope={schema:'fpt.encrypted-evidence.v1',key:publicEncrypt({key:pub,padding:constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},aes).toString('base64'),iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),ciphertext:ciphertext.toString('base64')};
