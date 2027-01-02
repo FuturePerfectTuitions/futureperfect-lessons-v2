@@ -11,7 +11,7 @@ import {
 import { authorizeAnswerPackOpen } from '../../../shared/auth/answer-pack-authorization.mjs';
 import { opaqueAccessScopeId } from './access-scope.mjs';
 import { kvReadStore, resolveCurrentScope, sha256Hex } from './read-model-resolver.mjs';
-import { environmentAdapters } from './runtime-adapters.mjs';
+import { environmentAdapters, recordSuccessfulLogin, regularStudent } from './runtime-adapters.mjs';
 import { videoForView } from '../../../shared/read-models/video.mjs';
 import { resourcePresentationScopes, resourceVisibleForView } from '../../../shared/read-models/resource-visibility.mjs';
 
@@ -376,7 +376,7 @@ export function createStudentRuntime(overrides = {}) {
           return json({
             ok:true, checkpoint:CHECKPOINT, runtime:'student', environment:clean(env?.ENVIRONMENT||'unknown'), productionTarget:false,
             preparedReadModels:{ kvBound:Boolean(env?.READ_MODELS_KV&&typeof env.READ_MODELS_KV.get==='function') },
-            auth:{ signedCookie:true, studentStoreBound:Boolean(env?.STUDENTS_KV?.get), d1SessionLookup:false, activityWrites:false },
+            auth:{ signedCookie:true, studentStoreBound:Boolean(env?.STUDENTS_KV?.get), d1SessionLookup:false, activityWrites:true },
             resources:{ r2Bound:Boolean(env?.MATERIALS_R2?.get), answerPasswordLiveStore:Boolean(env?.STUDENTS_KV?.get), answerRateStoreBound:Boolean(env?.DB?.prepare), directScreenPalRedirect:true, r2HeadFanout:false }
           });
         }
@@ -404,7 +404,12 @@ export function createStudentRuntime(overrides = {}) {
 
           const access = await resolveAccess(env, issued.session);
           const snap = snapshot(access);
-          return json({ ok:true, checkpoint:CHECKPOINT, expiresAt:issued.session.exp, account:snap?.account||{}, accountLocked:preparedAccountLocked(snap, now()), modelVersion:access.version }, 200, { 'set-cookie': issued.setCookie });
+          const loginAt = now();
+          const accountLocked = preparedAccountLocked(snap, loginAt);
+          if (verified.trackLogin && !accountLocked && regularStudent(verified.userId, snap?.account, loginAt)) {
+            await recordSuccessfulLogin(env, verified.userId, loginAt);
+          }
+          return json({ ok:true, checkpoint:CHECKPOINT, expiresAt:issued.session.exp, account:snap?.account||{}, accountLocked, modelVersion:access.version }, 200, { 'set-cookie': issued.setCookie });
         }
 
         if (url.pathname === '/api/v2/auth/logout') {
