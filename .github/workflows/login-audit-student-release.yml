@@ -1,7 +1,7 @@
-name: Student login activity guarded production release
+name: End ordinary student login tracking and retain existing records
 on:
   push:
-    branches: [feature/login-audit-student-20270102-routes]
+    branches: [feature/lesson-monitor-student-20270102]
     paths: ['.github/workflows/login-audit-student-release.yml']
 permissions:
   contents: read
@@ -11,9 +11,10 @@ concurrency:
 env:
   WRANGLER_VERSION: '4.136.1'
   WRANGLER_SEND_METRICS: 'false'
-  BASE_COMMIT: e0f9545765c2f2afa17f659d91787d5703385dc7
-  SOURCE_COMMIT: 650c7ef17cf4788c2821b3da240a911a88398a8c
-  CURRENT_MODULE: aa5b276eca783c5d29bc13383f3fcea1a6e287af04be9ba0fc4f6180203fad5e
+  BASE_COMMIT: ef215b5d7983a5b9b51a2f06cb191e0e08d984f5
+  SOURCE_COMMIT: e0f9545765c2f2afa17f659d91787d5703385dc7
+  CURRENT_MODULE: 88dd58bca6a2d6317cb7cfa2e085b779c6c1341c28d3337b248c5d3c5c520d60
+  TARGET_MODULE: aa5b276eca783c5d29bc13383f3fcea1a6e287af04be9ba0fc4f6180203fad5e
   CONFIG: rebuild/student/wrangler.login-prod.toml
   GUARD: ops/login-audit-student-release.mjs
 jobs:
@@ -33,10 +34,10 @@ jobs:
       - name: Pin original release and require exactly the reviewed files
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/feature/login-audit-student-20270102-routes
+          test "$GITHUB_REF" = refs/heads/feature/lesson-monitor-student-20270102
           test "$(date -u +%Y%m%d)" = 20270102
           test "$(git rev-list -1 --parents HEAD)" = "$GITHUB_SHA $BASE_COMMIT"
-          git diff --exit-code --quiet "$SOURCE_COMMIT" "$BASE_COMMIT" -- rebuild/student rebuild/shared tests
+          git diff --exit-code --quiet "$SOURCE_COMMIT" HEAD -- rebuild/student/src rebuild/student/migrations rebuild/shared tests
           export LC_ALL=C
           diff -u <(printf '%s\n' .github/workflows/login-audit-student-release.yml "$GUARD" \
             rebuild/student/src/lib/runtime.mjs rebuild/student/src/lib/runtime-adapters.mjs \
@@ -76,11 +77,15 @@ jobs:
           npx --yes wrangler@"$WRANGLER_VERSION" deploy --dry-run --outdir "$dir/dryrun" --config "$CONFIG" >"$dir/dryrun.log" 2>&1
           test -s "$dir/dryrun/index.js"
           sha256sum "$dir/dryrun/index.js" | awk '{print $1}' > "$dir/dryhash"
-          test "$(cat "$dir/dryhash")" != "$CURRENT_MODULE"
-          for marker in '/api/v2/auth/login' 'INSERT INTO portal_login_activity' 'tracking_gap_at' '/api/v2/student/vr/eligibility' '/api/v2/student/vr/launch' '/api/v2/vr-bridge/redeem' '/api/v2/vr-bridge/validate' '/api/v2/vr-bridge/spark-eligibility' 'VR_STUDENT_RELEASE' 'VR_LOGOUT_RETRY' 'MATHS_11PLUS_QUIZ_L3_COMPLETED' 'completed-l3' 'trialDemo'; do
+          test "$(cat "$dir/dryhash")" = "$TARGET_MODULE"
+          if grep -Eq 'portal_login_activity|login-gap:|tracking_gap_at|recordSuccessfulLogin|PORTAL_LOGIN_ACTIVITY_UNAVAILABLE' "$dir/dryrun/index.js"; then
+            echo 'Unexpected login tracking in Student Worker' >&2
+            exit 1
+          fi
+          for marker in '/api/v2/auth/login' '/api/v2/student/vr/eligibility' '/api/v2/student/vr/launch' '/api/v2/vr-bridge/redeem' '/api/v2/vr-bridge/validate' '/api/v2/vr-bridge/spark-eligibility' 'VR_STUDENT_RELEASE' 'VR_LOGOUT_RETRY' 'MATHS_11PLUS_QUIZ_L3_COMPLETED' 'completed-l3' 'trialDemo'; do
             grep -Fq "$marker" "$dir/dryrun/index.js"
           done
-          echo "STUDENT_LOGIN_BUNDLE_PASS module=$(cat "$dir/dryhash")"
+          echo "STUDENT_NO_LOGIN_TRACKING_BUNDLE_PASS module=$(cat "$dir/dryhash")"
       - name: Recheck production and publish only the Student Worker with existing bindings
         id: publish
         env:
@@ -92,7 +97,7 @@ jobs:
           dir="$RUNNER_TEMP/student-login-release"
           git diff --exit-code --quiet HEAD
           node "$GUARD" recheck
-          npx --yes wrangler@"$WRANGLER_VERSION" deploy --config "$CONFIG" --keep-vars --message 'Observe successful ordinary student logins for inactivity checks' > "$dir/deploy.log" 2>&1
+          npx --yes wrangler@"$WRANGLER_VERSION" deploy --config "$CONFIG" --keep-vars --message 'End ordinary login tracking while preserving existing access and records' > "$dir/deploy.log" 2>&1
       - name: Compare deployed code, all bindings, routes, services and Worker versions
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

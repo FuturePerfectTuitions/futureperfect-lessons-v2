@@ -8,12 +8,13 @@ const account=process.env.CLOUDFLARE_ACCOUNT_ID,token=process.env.CLOUDFLARE_API
 if(!account||!token)throw Error('CLOUDFLARE_CREDENTIALS_REQUIRED');
 const api='https://api.cloudflare.com/client/v4',base='/accounts/'+account,headers={Authorization:'Bearer '+token};
 const DB='97250a54-fa91-45ad-a002-3c4566b1fc38';
-const originalHash='aa5b276eca783c5d29bc13383f3fcea1a6e287af04be9ba0fc4f6180203fad5e';
-const productionVersion='36ac9fc0-761d-4f1e-8bc1-69f8a8324391';
+const originalHash='88dd58bca6a2d6317cb7cfa2e085b779c6c1341c28d3337b248c5d3c5c520d60';
+const targetHash='aa5b276eca783c5d29bc13383f3fcea1a6e287af04be9ba0fc4f6180203fad5e';
+const productionVersion='1705a286-6ddc-4041-81e7-dc6092e6264a';
 const browserVersion='46b70317-10c5-4896-97a9-461a576d0f5b';
 const sharedVersion='267abf02-281a-4b92-af14-27af6e145246';
-const baseCommit='e0f9545765c2f2afa17f659d91787d5703385dc7';
-const releaseRef='refs/heads/feature/login-audit-student-20270102-routes';
+const baseCommit='ef215b5d7983a5b9b51a2f06cb191e0e08d984f5';
+const releaseRef='refs/heads/feature/lesson-monitor-student-20270102';
 const tmp=process.env.RUNNER_TEMP+'/student-login-release';
 const mode=process.argv[2];
 assert(['preflight','recheck','post'].includes(mode),'UNKNOWN_MODE');
@@ -134,7 +135,7 @@ if(mode==='preflight'){
 }else if(mode==='recheck'){
  const before=JSON.parse(fs.readFileSync(beforeFile,'utf8'));
  const dryHash=fs.readFileSync(tmp+'/dryhash','utf8').trim();
- assert(/^[a-f0-9]{64}$/.test(dryHash)&&dryHash!==originalHash&&
+ assert(dryHash===targetHash&&dryHash!==originalHash&&
    sha(fs.readFileSync(tmp+'/dryrun/index.js'))===dryHash,'BUNDLE_DRIFT');
  await requireLoginTable();
  const current=await topology();
@@ -148,7 +149,7 @@ if(mode==='preflight'){
  assert(before.sv!==after.sv&&before.bv===after.bv&&before.shv===after.shv&&same(before.route,after.route)&&
    same(before.service,after.service)&&same(before.runtime,after.runtime),'TOPOLOGY_OR_RUNTIME_DRIFT');
  const dryHash=fs.readFileSync(tmp+'/dryhash','utf8').trim();
- assert(after.hash===dryHash&&dryHash!==originalHash,'DEPLOYED_MODULE_MISMATCH');
+ assert(after.hash===dryHash&&dryHash===targetHash&&dryHash!==originalHash,'DEPLOYED_MODULE_MISMATCH');
  await requireLoginTable();
- console.log('STUDENT_LOGIN_DEPLOY_READBACK_PASS version='+after.sv+' module='+after.hash+' bindings='+after.bindings.length);
+ console.log('STUDENT_NO_LOGIN_TRACKING_DEPLOY_READBACK_PASS version='+after.sv+' module='+after.hash+' bindings='+after.bindings.length);
 }

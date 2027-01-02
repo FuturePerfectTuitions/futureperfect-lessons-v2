@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createAuthenticatedSession } from '../../shared/auth/auth-core.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { createStudentRuntime } from '../src/lib/runtime.mjs';
 import { createTrialRuntime } from '../src/lib/trial-runtime.mjs';
@@ -11,7 +12,7 @@ const base = '2027-01-02T12:34:56.789Z';
 const later = '2027-01-05T01:02:03.456Z';
 const earlier = '2027-01-01T00:00:00.000Z';
 
-async function fixture(t, { id = 'pupil1', user = {}, account = {}, failures = [], missing = false } = {}) {
+async function fixture(t, { id = 'pupil1', user = {}, account = {}, missing = false } = {}) {
   const db = new DatabaseSync(':memory:');
   t.after(() => db.close());
   db.exec(`CREATE TABLE portal_login_activity (portal_user_id_norm TEXT PRIMARY KEY,
@@ -24,18 +25,16 @@ async function fixture(t, { id = 'pupil1', user = {}, account = {}, failures = [
     AUTH_SIGNING_SECRET:'s'.repeat(40), ACCESS_SCOPE_SECRET:'a'.repeat(40),
     STUDENTS_KV:{
       async get(key) { return key === 'user:' + id ? { status:'active', p:'A2bc', ...user } : null; },
-      async put(key, value) { fallback.push([key, value]); }
+      async put(key, value) { fallback.push([key, value]); },
+      async delete(key) { fallback.push([key]); }
     },
     READ_MODELS_KV:{ get:async key => access.get(key) },
-    DB:{ prepare(sql) { return { bind(...args) { return { async run() {
-      if (sql.includes('portal_login_activity')) {
-        writes.push(args);
-        const mode = failures.shift();
-        if (mode === 'throw') throw new Error('unavailable');
-        if (mode === 'unsuccessful') return { success:false };
-      }
-      return { success:true, meta:db.prepare(sql).run(...args) };
-    } }; } }; } }
+    DB:{ prepare(sql) {
+      if (!sql.includes('trial_login_consumptions')) writes.push(sql);
+      return { bind(...args) { return { async run() {
+        return { success:true, meta:db.prepare(sql).run(...args) };
+      } }; } };
+    } }
   };
   const scopeId = await opaqueAccessScopeId(id, env.ACCESS_SCOPE_SECRET);
   const scope = 'access:' + scopeId;
@@ -50,7 +49,7 @@ async function fixture(t, { id = 'pupil1', user = {}, account = {}, failures = [
   let time = Date.parse(base);
   const runtime = createTrialRuntime(createStudentRuntime({ now:() => time }));
   function request(path, options) {
-    return runtime.fetch(new Request(origin + '/api/v2/' + path, options), env);
+    return runtime.fetch(new Request(new URL(path, origin + '/api/v2/'), options), env);
   }
   function login(at = base, password = 'A2bc') {
     time = Date.parse(at);
@@ -72,30 +71,44 @@ async function success(result) {
   return body;
 }
 
-test('a successful login records the normalised ID once and never moves the last login backwards', async t => {
+test('successful ordinary logins, home and logout perform no D1 or KV tracking writes', async t => {
   const f = await fixture(t);
   const result = await f.login();
   await success(result);
-  assert.deepEqual({ ...f.row() }, {
-    portal_user_id_norm:'pupil1', first_observed_at:base, last_login_at:base, tracking_gap_at:null
-  });
-  assert.deepEqual(f.writes, [['pupil1', base, base]]);
   const cookie = result.headers.get('set-cookie').split(';')[0];
   assert.equal((await f.request('student/home', { headers:{ cookie } })).status, 200);
   assert.equal((await f.request('auth/logout', { method:'POST', headers:{ cookie, origin } })).status, 200);
-  assert.equal(f.writes.length, 1);
-  for (const when of [later, earlier, later]) await success(await f.login(when));
-  assert.equal(f.row().first_observed_at, base);
-  assert.equal(f.row().last_login_at, later);
+  await success(await f.login(later));
+  assert.equal(f.row(), undefined);
+  assert.deepEqual(f.writes, []);
+  assert.deepEqual(f.fallback, []);
+  const { auth } = await (await f.request('/health')).json();
+  assert.equal(auth.activityWrites, false);
+  assert.equal(auth.d1SessionLookup, false);
+});
+
+test('a pre-existing login and gap record remains unchanged on repeated logins', async t => {
+  const f = await fixture(t);
+  f.db.prepare('INSERT INTO portal_login_activity VALUES (?, ?, ?, ?)').run('pupil1', earlier, earlier, base);
+  const prior = f.row();
+  await success(await f.login(base));
+  await success(await f.login(later));
+  assert.deepEqual(f.row(), prior);
+  assert.deepEqual(f.writes, []);
   assert.deepEqual(f.fallback, []);
 });
 
-test('the first successful login on a pre-existing observation keeps its original start', async t => {
+test('an already issued cookie remains valid without a database connection', async t => {
   const f = await fixture(t);
-  f.db.prepare('INSERT INTO portal_login_activity VALUES (?, ?, NULL, NULL)').run('pupil1', earlier);
+  const issued = await createAuthenticatedSession({
+    secret:f.env.AUTH_SIGNING_SECRET, userId:'pupil1', now:Date.parse(base) - 60000
+  });
+  const cookie = issued.setCookie.split(';')[0];
+  delete f.env.DB;
+  assert.equal((await f.request('student/home', { headers:{ cookie } })).status, 200);
   await success(await f.login());
-  assert.equal(f.row().first_observed_at, earlier);
-  assert.equal(f.row().last_login_at, base);
+  assert.equal((await f.request('student/home', { headers:{ cookie } })).status, 200);
+  assert.deepEqual(f.fallback, []);
 });
 
 test('failed credentials and unavailable prepared access never record a login', async t => {
@@ -131,41 +144,4 @@ test('trial one-use login still works, including rejection of the second attempt
   assert.equal(denied.headers.has('set-cookie'), false);
   assert.deepEqual(f.writes, []);
   assert.deepEqual(f.fallback, []);
-});
-
-test('a transient D1 failure is retried with the same values', async t => {
-  const f = await fixture(t, { failures:['throw'] });
-  await success(await f.login());
-  assert.equal(f.writes.length, 2);
-  assert.deepEqual(f.writes[0], f.writes[1]);
-  assert.equal(f.row().last_login_at, base);
-  assert.equal(f.row().tracking_gap_at, null);
-  assert.deepEqual(f.fallback, []);
-});
-
-test('a D1 gap never overwrites an observed login or moves a newer gap backwards', async t => {
-  const failures = ['throw', 'unsuccessful'];
-  const f = await fixture(t, { failures });
-  await success(await f.login());
-  assert.equal(f.row().tracking_gap_at, base);
-  assert.equal(f.row().last_login_at, null);
-  await success(await f.login(later));
-  failures.push('throw', 'throw');
-  await success(await f.login(earlier));
-  assert.equal(f.row().tracking_gap_at, base);
-  assert.equal(f.row().last_login_at, later);
-  assert.deepEqual(f.fallback, []);
-});
-
-test('only complete D1 failure writes the isolated KV gap and access survives a KV write outage', async t => {
-  const f = await fixture(t, { failures:['throw', 'throw', 'throw'] });
-  await success(await f.login());
-  assert.equal(f.writes.length, 3);
-  assert.deepEqual(f.fallback, [['login-gap:pupil1', base]]);
-  assert.equal(f.row(), undefined);
-  delete f.env.DB;
-  f.env.STUDENTS_KV.put = async () => { throw new Error('unavailable'); };
-  const warning = t.mock.method(console, 'warn', () => {});
-  await success(await f.login(later));
-  assert.deepEqual(warning.mock.calls.map(call => call.arguments), [['PORTAL_LOGIN_ACTIVITY_UNAVAILABLE']]);
 });
