@@ -1,0 +1,34 @@
+{
+  "schema": "fpt.portal.evidence.ice-terminology.v1",
+  "date": "2027-01-02",
+  "scope": "All years, Maths, English, 11+ and VR. Student-facing labels and lesson reminder wording only.",
+  "authority": "Student Portal and parent lesson emails. No general parent announcement.",
+  "frontend": {
+    "source": "46e5a6404f19b212ad4a1c489ec006d098477ead",
+    "sourceRepo": "FuturePerfectTuitions/futureperfect-lessons-test",
+    "sourceBranch": "ops/ice-labels-20270102",
+    "priorSource": "0daa785ebb597c675e6384328b7bf53202a8b08b",
+    "priorBundle": "portal-B-N5NUac.js",
+    "preflightRun": 53253696021,
+    "releaseCommit": "cdfae9de53ff451042b4701894924514c894d926",
+    "releaseRun": 53253964846,
+    "asset": "portal-D6ydxLvq.js",
+    "sha256": "2f3a285d1f146bccc90bbc9eaeb1d20e653ae4a42b2958e04d6edf3ddc337fc0",
+    "browserVersion": "46b70317-10c5-4896-97a9-461a576d0f5b",
+    "studentVersionUnchanged": "36ac9fc0-761d-4f1e-8bc1-69f8a8324391",
+    "runtimeAndBindingsUnchanged": true,
+    "testsBeforeRelease": 46,
+    "publicBrowserTests": 8,
+    "coverage": "Desktop and mobile Chromium, published assets with synthetic API fixtures. Signed-out checks on real home and example lesson endpoints returned 401. No student login used."
+  },
+  "mail": {
+    "releaseCommit": "a2ab0fe68653aaca1fb8a18086f419a8f0006979",
+    "releaseRun": 53253920409,
+    "sharedWorkerVersion": "267abf02-281a-4b92-af14-27af6e145246",
+    "moduleSHA256": "f4b7d7974bfbfb9d9a03a6ba64bc66f88be6fb7931a32b08fa1ebf1160b3ceb7",
+    "settingsDigestBeforeAndAfter": "1049aeb813ec45e5c3fd571753349576271be21a5d12262be2cff2ddda17ac62",
+    "suites": 23,
+    "tests": "Synthetic plain text and HTML rendering, print/no print and continuation, routing, manual sending, duplicate handling, access and protected routes. Decoded live Worker equals the tested build. No email sent."
+  },
+  "unchanged": "Student records, permissions, history, internal identifiers, storage and downloaded file metadata. No canonical or prepared data edits."
+}

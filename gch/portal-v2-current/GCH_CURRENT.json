@@ -1169,15 +1169,16 @@
     "csvSubjectEnrolment": "LIVE: confirmed CSV adds a previously absent subject by UserId and canonical batch, transactionally with lesson release and verified prepared publication. Release run 50628710052."
   },
   "iceSheetPresentation": {
-    "date": "2026-12-30",
-    "status": "PUBLIC_ASSETS_AND_PREPARED_LESSONS_VERIFIED",
-    "scope": "Explicit ICE and Answer Pack ICE PDF presentation only. No eligibility, early-access, password, VR, quiz, or student data changes.",
-    "evidence": "gch/portal-v2-current/evidence/2026-12-30_YEAR5_ENGLISH_ICE.json",
+    "date": "2027-01-02",
+    "status": "LIVE_ASSETS_AND_EMAIL_CODE_VERIFIED",
+    "scope": "All years, Maths, English, 11+ and VR. Student-facing labels and lesson reminder wording only.",
+    "evidence": "gch/portal-v2-current/evidence/2027-01-02_ICE_ALL_YEARS.json",
     "browserSource": "FuturePerfectTuitions/futureperfect-lessons-test",
-    "activeSourceCommit": "0daa785ebb597c675e6384328b7bf53202a8b08b",
-    "acceptedBaseCommit": "e0ab51e7200bd08a654e74061b0e3c44b5fb94d6",
-    "preservation": "Preserve this deployed descendant, including the Year 4, VR Mastery and Maths additions. A fresh deployment must check the public bundle before assuming any older pinned source is active.",
-    "expectedDisplay": "Display explicitly named In-Class Exercise sheets under During the lesson and preserve protected answer opening. Resource grouping is display only, after the Student API has filtered access. Keep unrelated PreLesson and VR presentation intact."
+    "activeSourceCommit": "46e5a6404f19b212ad4a1c489ec006d098477ead",
+    "acceptedBaseCommit": "0daa785ebb597c675e6384328b7bf53202a8b08b",
+    "preservation": "Keep Student API filtering, early access, protected packs, internal prelesson codes, lesson URLs, assignments, history and all student records unchanged. Check live bundle and version before the next update.",
+    "expectedDisplay": "Show ICE Sheets (In-Class Exercises) during the lesson, 11+ ICE Sheets, VR ICE Sheets and ICE Sheets only. Merge legacy and new sheets in each existing scope. Keep homework separate.",
+    "lessonEmails": "Accept historical and ICE print declarations. Online pupils print the requested sheets in advance and leave them blank. Retain current dispatch and duplicate prevention."
   },
   "latestYear5EnglishMaterials": {
     "date": "2026-12-31",

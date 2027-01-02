@@ -42,7 +42,7 @@ function emailTypeForItem(item) {
   if (norm(status) === 'ready' && onlineMode(item?.batchKey)) {
     // A Ready row such as "Start from 10" is the next session of a lesson that
     // is already in progress. It is not a new upcoming lesson, so it does not
-    // need a fresh PreLesson-Sheets declaration or another upcoming email.
+    // need a fresh ICE Sheets declaration or another upcoming email.
     if (continuingLessonFromRemarks(item?.remarks)) return '';
     return 'UPCOMING';
   }
@@ -51,11 +51,10 @@ function emailTypeForItem(item) {
 
 function prelessonSheetsFromRemarks(value) {
   const remarks = norm(value).replace(/\s+/g, ' ');
-  if (!remarks) return null;
-  if (/\bno\s+pre\s*lesson\s+sheets?\b/.test(remarks)) return false;
-  if (/\bpre\s*lesson\s+sheets?\b/.test(remarks)) return true;
-  if (/\bvr\s+sheets?\b/.test(remarks)) return true;
-  return null;
+  // Keep accepting historical Excel remarks, including the short "VR Sheets".
+  // A missing declaration is different from an explicit "No ICE Sheets".
+  const match = remarks.match(/\b(no )?(?:11\+ )?(?:(?:vr )?(?:ice|pre[ -]?lesson)|vr) sheets?\b/);
+  return match ? !match[1] : null;
 }
 
 function validEmail(value) {
@@ -73,7 +72,7 @@ function validateParentEmailFields(item, env = null) {
   if (!clean(item?.lessonLabel)) return ['EMAIL_LESSON_REQUIRED', 'Lesson is required for the parent email.'];
   if (!clean(item?.lessonDateDisplay)) return ['EMAIL_LESSON_DATE_REQUIRED', 'LessonDated is required for the parent email.'];
   if (emailType === 'UPCOMING' && prelessonSheetsFromRemarks(item?.remarks) === null) {
-    return ['EMAIL_PRELESSON_REMARKS_REQUIRED', 'Remarks must say whether PreLesson Sheets are to be printed.'];
+    return ['EMAIL_PRELESSON_REMARKS_REQUIRED', 'Remarks must say whether ICE Sheets are to be printed.'];
   }
   if (env && (!env.EMAIL || typeof env.EMAIL.send !== 'function')) {
     return ['EMAIL_SENDING_NOT_CONFIGURED', 'Cloudflare Email Sending is not configured on the Worker.'];
@@ -167,21 +166,21 @@ function buildUpcoming(item) {
   const date = escapeHtml(item.lessonDateDisplay);
   const hasSheets = prelessonSheetsFromRemarks(item.remarks);
   const sheetsSentence = hasSheets
-    ? 'For this session, there are PreLesson Sheets to be printed which have been shared on your portal.'
-    : 'For this session, there are no PreLesson Sheets to be printed.';
+    ? "Please print the ICE Sheets (In-Class Exercises) available on your child's portal before the lesson. Please leave them blank, as your child will complete them during the lesson under the tutor's guidance."
+    : 'There are no ICE Sheets to print for this lesson.';
 
-  const subjectLine = `Upcoming Lesson for ${clean(item.name)} and the worksheets to be printed before the next session on ${clean(item.lessonDateDisplay)}.`;
+  const subjectLine = `Upcoming lesson for ${clean(item.name)} on ${clean(item.lessonDateDisplay)} – ${hasSheets ? 'Please print the ICE Sheets' : 'No ICE Sheets to print'}`;
   const html = htmlShell(
 `<p style="margin:0 0 20px 0;">Hello ${parent},</p>
 <p style="margin:0 0 20px 0;">This is to let you know that ${name} will start <strong>&quot;${lesson}&quot;</strong> during the ${subject} session on ${date}.</p>
-<p style="margin:0 0 20px 0;"><strong><em>Sheets to be printed before the class:</em></strong> ${escapeHtml(sheetsSentence)}</p>`
+<p style="margin:0 0 20px 0;">${escapeHtml(sheetsSentence)}</p>`
   );
   const text =
 `Hello ${clean(item.parent)},
 
 This is to let you know that ${clean(item.name)} will start "${clean(item.lessonLabel)}" during the ${clean(item.subjectFromCsv)} session on ${clean(item.lessonDateDisplay)}.
 
-Sheets to be printed before the class: ${sheetsSentence}
+${sheetsSentence}
 
 Warmly,
 
@@ -236,12 +235,13 @@ function buildOngoing(item) {
   const lesson = escapeHtml(item.lessonLabel);
   const date = escapeHtml(item.lessonDateDisplay);
   const slide = escapeHtml(ongoingSlideText(item));
+  const sheetsReminder = 'If your child used any ICE Sheets (In-Class Exercises) in this lesson, please have the same sheets ready for the next session.';
 
   const subjectLine = `Ongoing Lesson: Update on ${clean(item.name)}'s Lesson and its homework, for the session on ${clean(item.lessonDateDisplay)}.`;
   const html = htmlShell(
 `<p style="margin:0 0 20px 0;">Hello ${parent},</p>
 <p style="margin:0 0 20px 0;">This is to let you know that ${name}'s class has studied <strong>&quot;${lesson}&quot;</strong> during the ${subject} session on ${date}.</p>
-<p style="margin:0 0 20px 0;">We have not yet finished the lesson and we will start from ${slide} next session. <strong style="color:#ff0000;">If there were any PreLesson Sheets given for this lesson, ${name} must have them handy for next lesson as well.</strong></p>
+<p style="margin:0 0 20px 0;">We have not yet finished the lesson and we will start from ${slide} next session. <strong style="color:#ff0000;">${escapeHtml(sheetsReminder)}</strong></p>
 <p style="margin:0 0 20px 0;">We suggest that ${name} completes as much homework as possible. ${name} may not be able to finish the homework as the lesson is not completed yet.</p>
 <p style="margin:0 0 20px 0;">It is very important to thoroughly revise the lesson (which also has been uploaded), as we may go into more advanced concepts next lesson.</p>`
   );
@@ -250,7 +250,7 @@ function buildOngoing(item) {
 
 This is to let you know that ${clean(item.name)}'s class has studied "${clean(item.lessonLabel)}" during the ${clean(item.subjectFromCsv)} session on ${clean(item.lessonDateDisplay)}.
 
-We have not yet finished the lesson and we will start from ${ongoingSlideText(item)} next session. If there were any PreLesson Sheets given for this lesson, ${clean(item.name)} must have them handy for next lesson as well.
+We have not yet finished the lesson and we will start from ${ongoingSlideText(item)} next session. ${sheetsReminder}
 
 We suggest that ${clean(item.name)} completes as much homework as possible. ${clean(item.name)} may not be able to finish the homework as the lesson is not completed yet.
 

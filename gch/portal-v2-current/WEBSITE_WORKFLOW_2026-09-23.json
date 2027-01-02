@@ -38,7 +38,8 @@
     "studentFrontend": {
       "repo": "FuturePerfectTuitions/futureperfect-lessons-test",
       "host": "https://lessons.futureperfect.education",
-      "role": "canonical live student-facing HTML/CSS/JS shell"
+      "role": "canonical live student-facing HTML/CSS/JS shell",
+      "iceLabels": "Use the active source in GCH_CURRENT.iceSheetPresentation. The legacy access values stay internal and are displayed as ICE Sheets in each subject and stream."
     },
     "backendAdminOps": {
       "repo": "FuturePerfectTuitions/futureperfect-lessons-v2",
@@ -193,6 +194,8 @@
     },
     "parentEmail": {
       "trigger": "manual deliberate action after import/provisioning when required",
+      "iceSheets": "Use ICE in new online printing and continuation instructions. Continue accepting legacy PreLesson, VR and ICE remarks. No extra mail at import.",
+      "iceReleaseEvidence": "gch/portal-v2-current/evidence/2027-01-02_ICE_ALL_YEARS.json",
       "notARepairMechanism": true,
       "duplicateSafetyRequired": true
     },
