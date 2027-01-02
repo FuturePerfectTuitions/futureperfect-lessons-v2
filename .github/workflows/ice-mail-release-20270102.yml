@@ -1,0 +1,116 @@
+name: ICE lesson mail · guarded Step11 release
+on:
+  push:
+    branches: [ops/ice-mail-20270102]
+    paths:
+      - .github/workflows/ice-mail-release-20270102.yml
+      - ops/verify_ice_mail_release.py
+      - worker/src/parent-email.js
+      - tests/parent-email-*-verification.mjs
+permissions:
+  contents: read
+concurrency:
+  group: portal-v2-ice-mail-20270102
+  cancel-in-progress: false
+env:
+  BASE: 6a21bdd575c54895aa2e45396653f6864856b158
+  PREVIOUS: abc108f0bdf63fd785894c95ffac78208a6a6cff
+  WRANGLER_VERSION: 4.125.0
+  WORKER_NAME: fpt-portal-v2-worker
+
+jobs:
+  verify-and-release:
+    if: github.repository == 'FuturePerfectTuitions/futureperfect-lessons-v2' && github.ref == 'refs/heads/ops/ice-mail-20270102'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify accepted history and restrict changes to lesson mail
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$PREVIOUS" "$BASE"
+          git merge-base --is-ancestor "$BASE" HEAD
+          git diff --exit-code --quiet "$PREVIOUS" "$BASE" -- worker scripts ops/deploy_current_worker_preserve.sh
+          diff -u <(echo worker/src/parent-email.js) <(git diff --name-only "$BASE" HEAD -- worker)
+          git diff --exit-code --quiet "$BASE" HEAD -- . \
+            ':(exclude)worker/src/parent-email.js' \
+            ':(exclude)tests/parent-email-import-verification.mjs' \
+            ':(exclude)tests/parent-email-test-routing-verification.mjs' \
+            ':(exclude).github/workflows/ice-mail-release-20270102.yml' \
+            ':(exclude)ops/verify_ice_mail_release.py' \
+            ':(exclude)gch/portal-v2-current/'
+          grep -Fq 'main = "src/index-step11-year6-catalogue-boundary.js"' worker/wrangler.toml
+          grep -Fq 'index-step10-quiz-bridge.js' worker/src/index-step11-year6-catalogue-boundary.js
+          grep -Fq 'index-admin-tools.js' worker/src/index-step10-quiz-bridge.js
+          node --check worker/src/parent-email.js
+      - name: Synthetic mail rendering, routing and existing portal regressions (no production credentials)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for test in parent-email-import-verification parent-email-completed-status-verification \
+            parent-email-test-routing-verification parent-email-idempotency-verification \
+            admin-import-manual-email-verification admin-lesson-release-import-verification \
+            admin-student-batch-transfer-verification admin-student-manager-verification \
+            admin-tools-ui-verification admin-portal-login-lookup-verification admin-trial-manager-verification \
+            admin-import-auto-process-static-verification access-read-model-sync-v2-verification \
+            access-read-model-reconciliation-verification y6-sats-direct-release-verification \
+            year6-catalogue-boundary-verification final-maths-equivalent-navigation-verification \
+            cp12-quiz-redeem-v2 admin-superuser-static-verification \
+            admin-resource-replace-consistency-verification admin-resource-replace-filename-consistency-verification \
+            csv-subject-enrolment-verification student-registration-verification; do
+            echo "Testing $test"
+            node "tests/$test.mjs"
+          done
+          echo ICE_SYNTHETIC_AND_SHARED_CAPABILITIES_PASS
+      - name: Build the complete Worker and canonical navigation without publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --experimental-default-type=module scripts/phase11-apply-package.mjs --write-dir "$RUNNER_TEMP/navigation" >"$RUNNER_TEMP/navigation.log"
+          jq -e '.navigationManifestLessons == 369 and .navigationManifestCurricula == 11' "$RUNNER_TEMP/navigation/phase11-apply-summary.json" >/dev/null
+          npx --yes wrangler@"$WRANGLER_VERSION" deploy --config worker/wrangler.toml --dry-run --outdir "$RUNNER_TEMP/build"
+      - name: Compare the decoded Worker and all bindings, release once and verify exact live bytes
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DEPLOY_MESSAGE: ICE printing and continuation instructions · all years and subjects
+        run: |
+          set -euo pipefail
+          umask 077
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$WORKER_NAME"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          read_worker() {
+            curl -fsS --retry 2 --max-time 35 -H "$auth" -D "$RUNNER_TEMP/headers" "$api" -o "$RUNNER_TEMP/module"
+            curl -fsS --retry 2 --max-time 35 -H "$auth" "$api/settings" -o "$RUNNER_TEMP/settings"
+            python3 ops/verify_ice_mail_release.py "$1" "$RUNNER_TEMP"
+          }
+          read_worker before
+          case "$(cat "$RUNNER_TEMP/action")" in
+            deploy)
+              test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
+              test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+              bash ops/deploy_current_worker_preserve.sh
+              ;;
+            verify) echo ICE_ALREADY_LIVE_NO_DEPLOY ;;
+            *) exit 1 ;;
+          esac
+          read_worker after
+      - name: Confirm unauthenticated student and Admin requests remain protected
+        shell: bash
+        run: |
+          set -euo pipefail
+          api='https://fpt-portal-v2-worker.futureperfectlessons.workers.dev/api/v1'
+          code="$(curl -sS --max-time 25 -o /dev/null -w '%{http_code}' -H 'Origin: https://lessons.futureperfect.education' "$api/student/home")"
+          test "$code" = 401
+          for path in admin/registrations/search admin/lesson-releases/preview admin/resources/lesson quiz-bridge/redeem; do
+            code="$(curl -sS --max-time 25 -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -H 'Origin: https://futureperfecttuitions.github.io' --data '{}' "$api/$path")"
+            test "$code" = 401 || test "$code" = 403
+          done
+          echo ICE_PROTECTED_ROUTES_PASS

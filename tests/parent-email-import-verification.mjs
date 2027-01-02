@@ -6,6 +6,7 @@ import {
   continuingLessonFromRemarks,
   partialProgressFromRemarks,
   prelessonSheetsFromRemarks,
+  validateParentEmailFields,
   buildParentEmail,
   sendParentEmail,
   slideText,
@@ -152,17 +153,29 @@ assert.equal(prelessonSheetsFromRemarks('VR Sheets to be printed'), true);
 assert.equal(prelessonSheetsFromRemarks('PreLesson Sheets to be printed'), true);
 assert.equal(prelessonSheetsFromRemarks('For this session, there are no PreLesson Sheets to be printed'), false);
 assert.equal(prelessonSheetsFromRemarks(''), null);
+for (const label of ['PreLesson Sheets', 'Pre Lesson Sheet', 'Pre-Lesson Sheets', 'VR Sheets', 'VR PreLesson Sheets', 'ICE Sheet', 'ICE Sheets', 'VR ICE Sheets', '11+ ICE Sheets']) {
+  assert.equal(prelessonSheetsFromRemarks(`${label} to be printed`), true, label);
+  assert.equal(prelessonSheetsFromRemarks(`No ${label} to be printed`), false, label);
+}
+assert.equal(prelessonSheetsFromRemarks('2  iCe  sHeEtS to be printed'), true);
+assert.equal(prelessonSheetsFromRemarks('VR Sheets AND PreLesson Sheets BOTH to be printed'), true);
+assert.equal(prelessonSheetsFromRemarks('Practice sheets'), null);
+assert.deepEqual(validateParentEmailFields({ ...upcoming, remarks: '' }), [
+  'EMAIL_PRELESSON_REMARKS_REQUIRED', 'Remarks must say whether ICE Sheets are to be printed.'
+]);
 assert.equal(slideText('Slide 25'), 'Slide 25');
 assert.equal(slideText('continue from slide 12A'), 'Slide 12A');
 
 const upcomingMail = buildParentEmail(upcoming);
 assert.equal(
   upcomingMail.subject,
-  'Upcoming Lesson for Annisha and the worksheets to be printed before the next session on 7th September 2026.'
+  'Upcoming lesson for Annisha on 7th September 2026 – Please print the ICE Sheets'
 );
 assert.match(upcomingMail.html, /Hello Sheetal,/);
 assert.match(upcomingMail.html, /<strong>&quot;Y5T1E01 Descriptive Writing Settings and Atmosphere&quot;<\/strong>/);
-assert.match(upcomingMail.html, /For this session, there are PreLesson Sheets to be printed which have been shared on your portal\./);
+const printInstructions = "Please print the ICE Sheets (In-Class Exercises) available on your child's portal before the lesson. Please leave them blank, as your child will complete them during the lesson under the tutor's guidance.";
+assert.ok(upcomingMail.text.includes(printInstructions));
+assert.ok(upcomingMail.html.includes(printInstructions.replaceAll("'", '&#39;')));
 assert.doesNotMatch(upcomingMail.html, /attached the VR PreLesson/i);
 assert.equal(SIGNATURE_CID, 'fpt-email-signature-clean');
 assert.match(upcomingMail.html, /src="cid:fpt-email-signature-clean"/);
@@ -171,7 +184,10 @@ const noSheetsMail = buildParentEmail({
   ...upcoming,
   remarks:'No PreLesson Sheets to be printed'
 });
-assert.match(noSheetsMail.html, /For this session, there are no PreLesson Sheets to be printed\./);
+assert.match(noSheetsMail.subject, /No ICE Sheets to print$/);
+assert.match(noSheetsMail.html, /There are no ICE Sheets to print for this lesson\./);
+assert.match(noSheetsMail.text, /There are no ICE Sheets to print for this lesson\./);
+assert.doesNotMatch(noSheetsMail.html + noSheetsMail.text, /please print|leave them blank/i);
 
 const completedMail = buildParentEmail(completed);
 assert.equal(
@@ -188,7 +204,34 @@ assert.equal(
 );
 assert.match(ongoingMail.html, /we will start from Slide 25 next session/);
 assert.match(ongoingMail.html, /color:#ff0000/);
-assert.match(ongoingMail.html, /Ava must have them handy for next lesson as well/);
+for (const body of [ongoingMail.html, ongoingMail.text]) {
+  assert.match(body, /If your child used any ICE Sheets \(In-Class Exercises\).*same sheets ready/);
+  assert.doesNotMatch(body, /please print|leave them blank/i);
+}
+for (const mail of [upcomingMail, noSheetsMail, ongoingMail, completedMail]) {
+  assert.doesNotMatch(mail.subject + mail.html + mail.text, /pre[ -]?lesson/i);
+}
+
+// Exercise CSV through the shared template with synthetic inputs, without a transport.
+for (const year of [2, 3, 4, 5, 6]) {
+  for (const subject of ['English', 'Maths', 'Verbal Reasoning']) {
+    const row = {
+      Name: 'Pupil', Parent: 'Parent', Student: 'test', Email: 'parent@example.invalid',
+      Year: `Year ${year}`, Subject: subject, Lesson: 'Sample lesson', LessonDated: '10 January 2027',
+      Mode: `Y${year}O${subject[0]}`, LessonStatus: 'Ready', Remarks: 'ICE Sheets to be printed'
+    };
+    const item = emailItemFromRow(row);
+    assert.equal(validateParentEmailFields(item), null);
+    const mail = buildParentEmail(item);
+    assert.equal(mail.emailType, 'UPCOMING');
+    assert.ok(mail.text.includes(printInstructions));
+    assert.deepEqual(buildParentEmail(emailItemFromRow({ ...row, Remarks: 'PreLesson Sheets to be printed' })), mail);
+    const noPrint = buildParentEmail(emailItemFromRow({ ...row, Remarks: 'No ICE Sheets to print' }));
+    assert.match(noPrint.subject, /No ICE Sheets to print$/);
+    assert.equal(buildParentEmail(emailItemFromRow({ ...row, Mode: `Y${year}F${subject[0]}` })), null);
+    assert.equal(buildParentEmail(emailItemFromRow({ ...row, Remarks: 'Start from slide 5. ICE Sheets' })), null);
+  }
+}
 
 const aaravCompletedRow = {
   Name:'Aarav', Year:'Year 6', Subject:'Maths',
