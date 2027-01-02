@@ -1,0 +1,25 @@
+{
+  "schema": "fpt.portal.student-inactivity.v1",
+  "date": "2027-01-02",
+  "scope": "Owner-only review of live student portal accounts. No change to authentication decisions, signed sessions, learning history, enrolment, permissions, trials, parent communication or practice progression.",
+  "studentRelease": {
+    "base": "e0f9545765c2f2afa17f659d91787d5703385dc7",
+    "source": "ef215b5d7983a5b9b51a2f06cb191e0e08d984f5",
+    "workflowRun": 53281252545,
+    "worker": "fpt-portal-v2-rebuild-student-prod",
+    "version": "1705a286-6ddc-4041-81e7-dc6092e6264a",
+    "moduleSHA256": "88dd58bca6a2d6317cb7cfa2e085b779c6c1341c28d3337b248c5d3c5c520d60",
+    "verification": "Current source matches the deployed build. All 15 bindings unchanged. Rechecked the separate Year 4 VR route, browser service, shared Worker, origins, locked student routes and quiz bridges. Eight synthetic login tests, four existing regression suites and signed-out probes passed. No pupil credentials used.",
+    "preservation": "Forward-port from this Student source when updating login, Maths or VR. Preserve the new sign-in timestamp write and the registration, service and trial protections. Never deploy a stale Student build over it."
+  },
+  "monitoring": {
+    "observer": "fpt-portal-inactivity",
+    "version": "58d8cad8-ba43-4779-9d71-fe45bb386531",
+    "privateSource": "19aa08554699fbe9d5abfa239e77b7f8cbd300bc",
+    "privateSourceDirectory": "futureperfect-11plus-practice/portal-inactivity",
+    "data": "D1 portal_login_activity records the first reliable observation, latest successful pupil sign-in and any known gap in UTC. Use the later of the D1 and login-gap KV fallback when establishing continuous coverage. D1 portal_inactivity_mail records a unique monthly claim and acceptance evidence.",
+    "policy": "Only live, non-trial pupils. Three UK calendar months for any active 11+ assignment across subjects and one for other pupils. Start at a verified sign-in or reliable observation, never guess previous inactivity. Unknown periods are shown separately. Review only. No access changes.",
+    "calendar": "Daily UK baseline check for new IDs. Send a single owner-only report at 08:00 Europe/London on the first of February through July 2027, then on the first of each month from October through July annually. No August or September email. Never duplicate a claimed or ambiguous delivery.",
+    "verification": "Private schedule and sender and recipient restrictions confirmed. No public endpoint. Thirteen tests passed including DST boundaries, roster pagination, dates, incomplete history, simulated sends and duplicate protection. No live test message dispatched."
+  }
+}

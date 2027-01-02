@@ -83,6 +83,7 @@
     "studentAuthentication": {
       "normalStudent": {
         "login": "POST /api/v2/auth/login",
+        "successfulLoginMonitoring": "Record only verified successful, unlocked ordinary pupil logins. Maintain a conservative coverage window for the separate owner-only monthly inactivity email. Preserve ordinary access during storage failures. See gch/portal-v2-current/evidence/2027-01-02_PORTAL_LOGIN_ACTIVITY.json",
         "logout": "POST /api/v2/auth/logout",
         "session": "signed fpt_session",
         "requiredBehaviour": "normal students preserve approved multi-device semantics unless explicitly changed by owner"

@@ -1187,5 +1187,12 @@
     "evidence": "gch/portal-v2-current/evidence/2026-12-31_YEAR5_ENGLISH_05_06.json",
     "classificationUnchanged": true,
     "productionCodeUnchanged": true
+  },
+  "studentLoginActivity": {
+    "date": "2027-01-02",
+    "status": "DEPLOYED_AND_VERIFIED",
+    "evidence": "gch/portal-v2-current/evidence/2027-01-02_PORTAL_LOGIN_ACTIVITY.json",
+    "studentSource": "ef215b5d7983a5b9b51a2f06cb191e0e08d984f5",
+    "rule": "Preserve successful ordinary pupil sign-in tracking in Student releases. Never use inferred historical inactivity to change access. The separate monthly review is restricted to the owner."
   }
 }
