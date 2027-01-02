@@ -167,7 +167,7 @@ async function route(id,view){
  return res.status;
 }
 
-const scope = [["10","Y5T1E10","Y5T1EE10","Persuasive Writing"]];
+const scope = [["07","Y5T1E07","Y5T1EE07","Compare and Contrast Text"]];
 const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const stableGlobal=await resolve('global');
 const g=stableGlobal.payload;
@@ -219,7 +219,7 @@ for (const [lesson,normal,plus,title] of scope) {
 const afterGlobal=await resolve('global');
 guard(stable(stableGlobal.pointer)===stable(afterGlobal.pointer),'GLOBAL_DRIFT');
 const receipt={schema:'fpt.portal.year5.stream-evidence.v1',utc:new Date().toISOString(),runId:process.env.GITHUB_RUN_ID,head:process.env.GITHUB_SHA,readOnly:true,chain,surface:{hash:surfaceHash,assetHash:surf.hash,versionIds:surf.versions},globalSha256:stableGlobal.pointer.current.sha256,results:result};
-const pub="-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA6ywFj9qPg44AX5/2R+Q7\n3F8dbJYZefjyjGZyENdGz6y5byx1sCkdhB8457vXZCeGj1IgMV2/FHOQa9eNjnQ5\nvHaPRE+BCa49olxAZ5WtCQAFE9jl5X7SV8ZZjA5yl23JIRYi44Xt3oZzNDjhbWwN\n97qOE+wauGEA5Am7de78UT2Fe/LfwmDZ/puBr7iz2GwFFt7NdMg3S2WCksfLf+bR\nFAMHn4Vsy2pu4Gd9FplRG0Lt63ttXlEGM8gaCJhEhUUJMGp8z1kI/LOoj6W1uOWA\nWR1kytf/fv6iAa3getdP1c0dILn+e0mklYVMVLkElbMp23U9arW2vahnZjJAAV/4\nXvNfp0BRPQa3qVWbv5y7devKIuE8k68q40CL2voscDwpeJzJ7Yxrxfc/jNunyA78\nO59ikHM0Mwlibm7cmWTYvgCznmSKCQwLWp4DFTBOiEQ/0ULTTgweJrRapha3EipP\nRkbAbjpZU2laYt8vln+X0yGazTcxwJHm/E+psOdIje4VAgMBAAE=\n-----END PUBLIC KEY-----\n";
+const pub="-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAln1ewCNldusw8lYP0QME\ngsOkDVxN7+EKoD6C0pokCieO0W7IK9nbjGtzpfBcLrjP/VFLtDgXk292OZmTrRa+\nw0190FZK5GzaiKsiM1kLHHsuGdVsDBQOtGYLwE2BZcg3ZS6vLp+Gf4v7OsKldZ03\n9mePyqnpiGqoK+619A3dpbEclqg4azkEbRceYEzfW/xStH+EGjlgchVLTjjgGEKO\nMi9oBtUhxBbb4VK63HfztuT26qSW2XQIFW4blqPEygyG8htBCoEOSymsIIFcc6kn\nZGle3sosd4JJQ53gEB7c+Grs7wQ8BhS+waYgJIDsyqybRtp2ul1fiZHCpKIDS3ku\n6TT+Ruq1py/x47jVX7yDBSA0knPw/y+HKt72HVy6pG6JQXrcTBw8q96ZAmH75sdU\nSAMuJLYEqvGFFkD1zMWcWtLYVAUF/Ck1jFi1FF3XN9KVy9lmCg172eK3MrEgsprq\nbUgJS9byXcM55naXkQIpbhNy8txS9EgwvSVQ2TuRl6+ZAgMBAAE=\n-----END PUBLIC KEY-----\n";
 const aes=randomBytes(32),iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',aes,iv);
 const ciphertext=Buffer.concat([cipher.update(Buffer.from(JSON.stringify(receipt))),cipher.final()]);
 const envelope={schema:'fpt.encrypted-evidence.v1',key:publicEncrypt({key:pub,padding:constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},aes).toString('base64'),iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),ciphertext:ciphertext.toString('base64')};
